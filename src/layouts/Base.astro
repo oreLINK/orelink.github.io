@@ -13,7 +13,7 @@ import Noel from '../components/habillages/Noel.astro';
 import NouvelAn from '../components/habillages/NouvelAn.astro';
 import FeteMusique from '../components/habillages/FeteMusique.astro';
 import { url, asset } from '../lib/paths';
-import { reglages, themes } from '../lib/reglages';
+import { parametres, reglages, themes } from '../lib/reglages';
 import { LANGUES, cheminSansLangue, langueDe, type Langue } from '../lib/i18n';
 
 interface Props {
@@ -34,7 +34,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 // La même page dans chaque langue (sélecteur de langue et liens hreflang).
 const chemin = cheminSansLangue(Astro.url);
 const versions = (Object.keys(LANGUES) as Langue[]).map((code) => ({ code, ...LANGUES[code], href: url(chemin, code) }));
-// Thèmes d'habillage (src/data/themes.json, voir THEMES.md), choisis dans le navigateur d'après la date,
+// Thèmes d'habillage (src/data/param.json → themes, voir THEMES.md), choisis dans le navigateur d'après la date,
 // par ordre de priorité : spéciaux, puis récurrents, puis saisons.
 const sansNom = <T extends { nom: string }>({ nom, ...t }: T) => t;
 const habillages = {
@@ -42,7 +42,7 @@ const habillages = {
   speciaux: themes.speciaux.map(sansNom),
   annuels: [...themes.recurrents, ...themes.saisons].map((t) => ({ ...sansNom(t), habillage: t.id })),
 };
-const accents = `--accent-light: ${site.couleurs.accentClair}; --accent-dark: ${site.couleurs.accentSombre};`;
+const accents = `--accent-light: ${parametres.couleurs.accentClair}; --accent-dark: ${parametres.couleurs.accentSombre};`;
 ---
 
 <!doctype html>

@@ -89,11 +89,11 @@ const benevolat = defineCollection({
   }),
 });
 
-// ── Projets : un dossier par projet, src/content/projets/<nom>/ ─────────────────────────────
+// ── Projets : un dossier par projet, src/content/projets/projet-<n>/ ─────────────────────────
 // fr.md porte l'en-tête complet et le texte ; en.md (facultatif) seulement les textes traduits
 // (titre, résumé, rôle, technologies) et le texte. L'en-tête remplit la tuile de la section Projets ;
 // le corps est la fiche « comment je l'ai réalisé », qui s'ouvre par-dessus la page au clic sur la
-// tuile (adresse : /#projet-<nom>, le nom du dossier).
+// tuile (adresse : /#projet-<n>, le nom du dossier, aussi son id dans param.json).
 // Son cadre sert aux filtres de la section : `experience` (id de src/data/experiences.json) pour un
 // projet pro, `formation` (id de src/data/formations.json) pour un projet d'études, aucun des deux
 // pour un projet perso. Un id inconnu fait échouer le build (src/lib/projets.ts).

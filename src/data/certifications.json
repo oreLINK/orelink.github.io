@@ -1,6 +1,6 @@
 [
   {
-    "id": "dbt-fundamentals",
+    "id": "certification-8",
     "nom": "dbt Fundamentals (dbt Studio)",
     "organisme": "dbt Labs",
     "logo": "logos/dbtlabs.png",
@@ -8,7 +8,7 @@
     "competences": []
   },
   {
-    "id": "airflow-3-dag-authoring",
+    "id": "certification-7",
     "nom": "Apache Airflow 3 - DAG Authoring",
     "organisme": "Astronomer",
     "logo": "logos/astronomer.png",
@@ -17,7 +17,7 @@
     "url": "https://www.credly.com/badges/73d3aee7-a496-4f1d-98d6-5b51ec4c433a/public_url"
   },
   {
-    "id": "airflow-3-fundamentals",
+    "id": "certification-6",
     "nom": "Apache Airflow 3 - Fundamentals",
     "organisme": "Astronomer",
     "logo": "logos/astronomer.png",
@@ -26,7 +26,7 @@
     "url": "https://www.credly.com/badges/66f413a4-8000-4b70-b67c-a3f29e3a3cea/public_url"
   },
   {
-    "id": "airflow-2-fundamentals",
+    "id": "certification-5",
     "nom": "Apache Airflow 2 - Fundamentals",
     "organisme": "Astronomer",
     "logo": "logos/astronomer.png",
@@ -35,7 +35,7 @@
     "url": "https://www.credly.com/badges/e9814259-93b3-40b6-a3f9-c85eb6555ac9/public_url"
   },
   {
-    "id": "snowflake-data-warehousing-workshop",
+    "id": "certification-4",
     "nom": "Data Warehousing Workshop",
     "organisme": "Snowflake",
     "logo": "logos/snowflake.png",
@@ -44,7 +44,7 @@
     "url": "https://achieve.snowflake.com/1893f744-49ed-4595-9b7c-055a07c3b641#acc.xtYvbXnO"
   },
   {
-    "id": "databricks-lakehouse-fundamentals",
+    "id": "certification-3",
     "nom": "Databricks Lakehouse Fundamentals",
     "organisme": "Databricks",
     "logo": "logos/databricks.png",
@@ -53,7 +53,7 @@
     "url": "https://credentials.databricks.com/10638375-1cf5-4712-9a3f-2d64f4473825#acc.QjPMTUc7"
   },
   {
-    "id": "power-bi-data-analyst-associate",
+    "id": "certification-2",
     "nom": "Power BI Data Analyst Associate",
     "organisme": "Microsoft",
     "logo": "logos/microsoft.png",
@@ -62,7 +62,7 @@
     "competences": ["Microsoft Power BI", "Data Integration"]
   },
   {
-    "id": "toeic-b2",
+    "id": "certification-1",
     "nom": "TOEIC niveau B2",
     "organisme": "ETS EMEA",
     "logo": "logos/toeic.png",

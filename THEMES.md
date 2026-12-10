@@ -5,7 +5,7 @@ Le site a deux réglages visuels indépendants :
 | | Quoi | Qui décide |
 |---|---|---|
 | **Apparence** | Clair ou sombre | Le visiteur (bouton en haut à droite), sinon le réglage de son appareil |
-| **Thème d'habillage** | Une ambiance posée sur le site : saison, fête, grand événement | Le calendrier, d'après `src/data/themes.json` |
+| **Thème d'habillage** | Une ambiance posée sur le site : saison, fête, grand événement | Le calendrier, d'après `src/data/param.json → themes` |
 
 Les deux se combinent : chaque thème d'habillage existe en **deux versions**, une version
 **jour** (apparence claire) et une version **nuit** (apparence sombre), chacune avec son décor
@@ -24,7 +24,7 @@ et ses animations. Quand le visiteur passe du clair au sombre, le décor change 
 exemple le 21 juin, la Fête de la musique passe avant l'Été ; le 15 octobre, Halloween passe
 avant l'Automne. À l'intérieur d'un même niveau, le premier de la liste l'emporte.
 
-Le **thème par défaut** (gris neutres, accent bleu réglé dans `src/data/site.json` →
+Le **thème par défaut** (gris neutres, accent bleu réglé dans `src/data/param.json` →
 `couleurs`) ne s'affiche donc plus que si les saisons sont désactivées, ou avec
 `"forcer": "aucun"`.
 
@@ -59,13 +59,13 @@ suivante ; de janvier à juin, l'année en cours.
 
 Aucun pour l'instant. Prévus : un habillage **Football** (Coupe du monde, Euro), **Rugby**
 (Coupe du monde de rugby) et **Tennis** (Roland-Garros). Chaque événement ne sera qu'une
-ligne dans `themes.json`, qui réutilise l'habillage de son sport (voir « Ajouter un
+ligne dans `param.json → themes`, qui réutilise l'habillage de son sport (voir « Ajouter un
 événement spécial »).
 
-## Les réglages : `src/data/themes.json`
+## Les réglages : `src/data/param.json` → `themes`
 
 ```json
-{
+"themes": {
   "forcer": "",
 
   "speciaux": [],
@@ -80,7 +80,7 @@ ligne dans `themes.json`, qui réutilise l'habillage de son sport (voir « Ajout
 }
 ```
 
-(Extrait : le fichier contient les 4 récurrents et les 4 saisons.)
+(Extrait : le bloc `themes` contient les 4 récurrents et les 4 saisons.)
 
 | Champ | Rôle |
 |---|---|
@@ -181,15 +181,15 @@ Un habillage, c'est quatre morceaux. Exemple pour `football` :
    éléments. Mettre les animations dans `@media (prefers-reduced-motion: no-preference)`.
    L'importer en tête de `src/styles/global.css`, avec les autres. Les pièces communes
    (scintillement, chutes, neige) sont dans `commun.css`.
-4. **Sa période** dans `src/data/themes.json` : une entrée de saison ou de récurrent avec
+4. **Sa période** dans `src/data/param.json` → `themes` : une entrée de saison ou de récurrent avec
    `"id": "football"`, ou un événement spécial avec `"habillage": "football"`.
 
 ## Fichiers
 
 | Fichier | Contenu |
 |---|---|
-| `src/data/themes.json` | Activation, dates et couleurs d'accent de tous les thèmes |
-| `src/lib/reglages.ts` | Liste des habillages existants (`HABILLAGES`) et vérification de `themes.json` |
+| `src/data/param.json` → `themes` | Activation, dates et couleurs d'accent de tous les thèmes |
+| `src/lib/reglages.ts` | Liste des habillages existants (`HABILLAGES`) et vérification de `param.json → themes` |
 | `src/layouts/Base.astro` | Le petit script qui choisit le thème selon la date et les priorités (dans `<head>`) |
 | `src/components/habillages/*.astro` | Le décor jour et nuit de chaque habillage, plus `Etoiles` et `Flocons` (partagés) |
 | `src/styles/habillages/*.css` | Fond, décor et animations de chaque habillage ; `commun.css` pour les pièces partagées |

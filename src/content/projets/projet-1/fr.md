@@ -7,7 +7,7 @@ role: Projet étudiant, club Innovation de l'IUT
 lien: https://www.laviedurail.com/actualites/bordeaux-saint-jean-concours-photo-valoriser-pixel-art/
 stack: [Arduino, LED RGB, C, C++, Électronique]
 couleur: "#7B4FD6"
-formation: dut-info
+formation: formation-3
 ---
 
 ## Quelle était la situation au départ ?

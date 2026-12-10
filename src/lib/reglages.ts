@@ -1,35 +1,25 @@
-// Les fichiers de réglage du site (src/data/site.json, profil.json, themes.json et projets.json), vérifiés au build :
-// un champ manquant ou mal écrit fait échouer `npm run build` avec un message qui le désigne.
-// Chaque langue a sa version : le français, avec la traduction de src/data/en/ posée dessus.
+// Les fichiers du site, vérifiés au build : un champ manquant ou mal écrit fait échouer `npm run build`
+// avec un message qui le désigne.
+// - src/data/site.json et profil.json : des valeurs (textes, liens), une version par langue (le
+//   français, avec la traduction de src/data/en/ posée dessus) ;
+// - src/data/param.json : tous les paramètres réglables (ce qui s'affiche, couleurs, thèmes), le seul
+//   endroit où montrer ou cacher une section ou un de ses éléments.
 import { z } from 'astro/zod';
 import siteJson from '../data/site.json';
 import profilJson from '../data/profil.json';
-import themesJson from '../data/themes.json';
-import projetsJson from '../data/projets.json';
+import paramJson from '../data/param.json';
 import { traduire, traductionDe, type Langue } from './i18n';
 
 const couleur = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Couleur attendue : #RRGGBB');
 const texte = z.string().min(1);
 
-// Ce qui s'affiche, réglé à part pour `npm run dev` (local) et pour le site publié (deploye).
-const affichageSchema = z.object({
-  // Sections du profil (projets : leurs fiches s'ouvrent par-dessus la page, sans page à part).
-  profil: z.object({ experience: z.boolean(), projets: z.boolean(), formation: z.boolean(), certifications: z.boolean(), benevolat: z.boolean() }),
-  madeBy: z.boolean(), // page non répertoriée /madeby/ (le badge pour mes autres sites)
-});
+export const SECTIONS = ['experience', 'projets', 'formation', 'certifications', 'benevolat'] as const;
+export type Section = (typeof SECTIONS)[number];
 
 const siteSchema = z.object({
   meta: z.object({ titre: texte, description: texte }),
   logo: z.object({ avant: texte, separateur: texte, apres: texte }), // ore_link : le séparateur est en couleur d'accent
-  couleurs: z.object({ accentClair: couleur, accentSombre: couleur }),
-  affichage: z.object({ local: affichageSchema, deploye: affichageSchema }),
-  sections: z.array(
-    z.object({
-      id: z.enum(['experience', 'projets', 'formation', 'certifications', 'benevolat']),
-      titre: texte,
-    }),
-  ),
-  hauteurSectionRepliee: z.number().int().positive(), // en pixels : au-delà, la section se replie avec « Tout afficher »
+  sections: z.array(z.object({ id: z.enum(SECTIONS), titre: texte })), // dans l'ordre d'affichage
   textes: z.object({
     meContacter: texte,
     aPropos: texte,
@@ -108,7 +98,7 @@ const profilSchema = z.object({
   aPropos: z.string(),
 });
 
-// Thèmes d'habillage (voir THEMES.md), sur trois niveaux : un spécial en cours l'emporte sur un
+// Thèmes d'habillage (param.json → themes, voir THEMES.md), sur trois niveaux : un spécial en cours l'emporte sur un
 // récurrent, qui l'emporte sur la saison. `id` (ou `habillage` pour un spécial) : un habillage dessiné
 // dans le code (src/styles/habillages/<id>.css et src/components/habillages/).
 export const HABILLAGES = ['printemps', 'ete', 'automne', 'hiver', 'halloween', 'noel', 'nouvel-an', 'fete-musique'] as const;
@@ -134,49 +124,80 @@ function verifier<T>(schema: z.ZodType<T>, valeur: unknown, fichier: string): T 
   throw new Error(`Réglage invalide dans ${fichier} :\n${details}`);
 }
 
-export const themes = verifier(themesSchema, themesJson, 'src/data/themes.json');
+// ── Paramètres (src/data/param.json) ─────────────────────────────────────────────────────────
+// Chaque section et chacun de ses éléments est montré ou non avec `npm run dev` (local) et sur le
+// site publié (deploye) ; ce qui n'est pas montré n'arrive jamais dans la page générée.
+// Les éléments sont repérés par un id « <préfixe>-<numéro> » (projet-3, certification-12…), qui ne dit
+// rien de ce qu'ils sont : un projet pas encore publié ne se devine pas à son id. Chaque élément du
+// contenu doit y figurer, une seule fois (vérifié par verifierParametres, src/lib/contenu.ts).
+export const PREFIXES: Record<Section, string> = { experience: 'experience', projets: 'projet', formation: 'formation', certifications: 'certification', benevolat: 'benevolat' };
+export const idValide = (section: Section, id: string) => new RegExp(`^${PREFIXES[section]}-[1-9]\\d*$`).test(id);
+
+const montre = { local: z.boolean(), deploye: z.boolean() };
+const sectionSchema = (section: Section) =>
+  z.object({
+    ...montre,
+    elements: z.array(
+      z.object({ id: z.string().refine((id) => idValide(section, id), `id attendu : ${PREFIXES[section]}-<numéro> (ex. ${PREFIXES[section]}-1)`), ...montre }).strict(),
+    ),
+  }).strict();
+
+const paramSchema = z.object({
+  couleurs: z.object({ accentClair: couleur, accentSombre: couleur }).strict(), // accent hors habillage
+  hauteurSectionRepliee: z.number().int().positive(), // en pixels : au-delà, la section se replie avec « Tout afficher »
+  madeBy: z.object(montre).strict(), // page non répertoriée /madeby/ (le badge pour mes autres sites)
+  sections: z.object({
+    experience: sectionSchema('experience'),
+    projets: sectionSchema('projets'),
+    formation: sectionSchema('formation'),
+    certifications: sectionSchema('certifications'),
+    benevolat: sectionSchema('benevolat'),
+  }).strict(),
+  themes: themesSchema,
+}).strict();
+
+export const parametres = verifier(paramSchema, paramJson, 'src/data/param.json');
+export const themes = parametres.themes;
 {
+  const ou = 'Réglage invalide dans src/data/param.json';
+  for (const section of SECTIONS) {
+    const ids = parametres.sections[section].elements.map((e) => e.id);
+    const doublon = ids.find((id, i) => ids.indexOf(id) !== i);
+    if (doublon) throw new Error(`${ou} : sections.${section}, l'id « ${doublon} » est utilisé deux fois`);
+  }
   const ids = [...themes.speciaux, ...themes.recurrents, ...themes.saisons].map((t) => t.id);
   const doublon = ids.find((id, i) => ids.indexOf(id) !== i);
-  if (doublon) throw new Error(`Réglage invalide dans src/data/themes.json : l'id « ${doublon} » est utilisé deux fois`);
+  if (doublon) throw new Error(`${ou} : themes, l'id « ${doublon} » est utilisé deux fois`);
   if (themes.forcer && themes.forcer !== 'aucun' && !ids.includes(themes.forcer)) {
-    throw new Error(`Réglage invalide dans src/data/themes.json : forcer « ${themes.forcer} » ne correspond à aucun thème`);
+    throw new Error(`${ou} : themes.forcer « ${themes.forcer} » ne correspond à aucun thème`);
   }
 }
 
-// Réglages de chaque projet (src/data/projets.json), repérés par l'id du projet : le nom de son
-// dossier dans src/content/projets/. Chaque projet doit y figurer, une seule fois (src/lib/projets.ts).
-// `affichage` : montré ou non avec `npm run dev` (local) et sur le site publié (deploye) ; un projet
-// non montré n'arrive jamais dans la page générée.
-const projetsSchema = z.array(
-  z.object({ id: z.string(), affichage: z.object({ local: z.boolean(), deploye: z.boolean() }) }).strict(),
-);
-export const reglagesProjets = verifier(projetsSchema, projetsJson, 'src/data/projets.json');
-{
-  const ids = reglagesProjets.map((p) => p.id);
-  const doublon = ids.find((id, i) => ids.indexOf(id) !== i);
-  if (doublon) throw new Error(`Réglage invalide dans src/data/projets.json : l'id « ${doublon} » est utilisé deux fois`);
-}
+/** Montré en ce moment ? `local` avec `npm run dev`, `deploye` sinon. */
+const estMontre = (r: { local: boolean; deploye: boolean }) => (import.meta.env.DEV ? r.local : r.deploye);
 
-/** Le projet est-il montré en ce moment (local avec `npm run dev`, deploye sinon) ? */
-export const projetAffiche = (p: (typeof reglagesProjets)[number]) => (import.meta.env.DEV ? p.affichage.local : p.affichage.deploye);
+/** Ce qui s'affiche en ce moment : chaque section du profil et la page Made by. */
+export const affichage = {
+  ...(Object.fromEntries(SECTIONS.map((s) => [s, estMontre(parametres.sections[s])])) as Record<Section, boolean>),
+  madeBy: estMontre(parametres.madeBy),
+};
 
-/** Les réglages d'affichage du moment (local avec `npm run dev`, deploye sinon), à plat. */
-function affichageDu(site: z.infer<typeof siteSchema>) {
-  const a = import.meta.env.DEV ? site.affichage.local : site.affichage.deploye;
-  return { ...a.profil, madeBy: a.madeBy };
-}
+/** L'élément `id` de la section est-il montré en ce moment ? */
+export const elementAffiche = (section: Section, id: string) => {
+  const r = parametres.sections[section].elements.find((e) => e.id === id);
+  return r !== undefined && estMontre(r);
+};
 
 function charger(langue: Langue) {
   const ou = (fichier: string) => (langue === 'fr' ? `src/data/${fichier}.json` : `src/data/${fichier}.json + src/data/${langue}/${fichier}.json`);
   const site = verifier(siteSchema, traduire(siteJson, traductionDe('site', langue), ou('site')), ou('site'));
   const profil = verifier(profilSchema, traduire(profilJson, traductionDe('profil', langue), ou('profil')), ou('profil'));
-  return { site, profil, t: site.textes, affichage: affichageDu(site) };
+  return { site, profil, t: site.textes };
 }
 
 const cache = new Map<Langue, ReturnType<typeof charger>>();
 
-/** Réglages et textes du site dans une langue : `const { site, profil, t, affichage } = reglages(langue)`. */
+/** Valeurs et textes du site dans une langue : `const { site, profil, t } = reglages(langue)`. */
 export function reglages(langue: Langue) {
   if (!cache.has(langue)) cache.set(langue, charger(langue));
   return cache.get(langue)!;
