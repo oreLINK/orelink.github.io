@@ -5,6 +5,11 @@
 
   "madeBy": { "local": true, "deploye": true },
 
+  "mesureAudience": {
+    "goatcounter": "https://orelinkerp63frxkwk7n3ptadspbfqnj5nazdk43drcfnuqe4v.goatcounter.com/count",
+    "local": false, "deploye": true
+  },
+
   "sections": {
     "experience": {
       "local": true, "deploye": true,

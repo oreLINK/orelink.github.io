@@ -11,7 +11,7 @@ export default defineConfig({
   markdown: {
     // Coloration des blocs de code par variables CSS : elle suit les jetons du thème.
     shikiConfig: { theme: 'css-variables' },
-    // Fiches projet : une tuile par question (src/lib/tuiles.ts).
+    // Fiches projet et page légale : une tuile par partie (src/lib/tuiles.ts).
     rehypePlugins: [tuilesParQuestion],
   },
 });

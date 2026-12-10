@@ -315,6 +315,74 @@ if (madeBy && donneesBadge) {
   });
 }
 
+// ---------- Mesure d'audience (GoatCounter), seulement avec l'accord du visiteur ----------
+// Le bandeau (Base.astro) n'existe que si param.json → mesureAudience est actif. Le script de
+// GoatCounter n'est chargé qu'après « Accepter » : avant, rien ne part vers lui. Le choix est gardé
+// six mois dans ce navigateur, puis redemandé ; la pastille du pied de page le rouvre à tout moment.
+// Les fiches ouvertes comptent aussi, comme des pages : /#projet-3.
+
+type GoatCounter = { count?: (v: { path: string; title?: string }) => void };
+const goat = () => (window as unknown as { goatcounter?: GoatCounter }).goatcounter;
+let compter: (chemin: string, titre: string) => void = () => {};
+
+const bandeau = document.querySelector<HTMLElement>('[data-consent]');
+if (bandeau) {
+  const CLE = 'orelink.mesure';
+  const SIX_MOIS = 182 * 24 * 3600 * 1000;
+  const lire = (): string | null => {
+    try {
+      const c = JSON.parse(localStorage.getItem(CLE) ?? 'null');
+      return c && Date.now() - c.date < SIX_MOIS ? c.choix : null;
+    } catch {
+      return null;
+    }
+  };
+  let accord = lire() === 'oui';
+  const enAttente: { path: string; title: string }[] = []; // fiches ouvertes avant que le script soit prêt
+
+  const charger = () => {
+    if (document.querySelector('script[data-goatcounter]')) return;
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://gc.zgo.at/count.js';
+    script.dataset.goatcounter = bandeau.dataset.goatcounter!;
+    script.addEventListener('load', () => enAttente.splice(0).forEach((v) => goat()?.count?.(v)));
+    document.head.append(script);
+  };
+
+  compter = (path, title) => {
+    if (!accord) return;
+    const gc = goat();
+    if (gc?.count) gc.count({ path, title });
+    else enAttente.push({ path, title });
+  };
+
+  const montrer = (oui: boolean) => (bandeau.hidden = !oui);
+  bandeau.querySelectorAll<HTMLButtonElement>('[data-consent-choix]').forEach((bouton) =>
+    bouton.addEventListener('click', () => {
+      const choix = bouton.dataset.consentChoix!;
+      try {
+        localStorage.setItem(CLE, JSON.stringify({ choix, date: Date.now() }));
+      } catch {}
+      accord = choix === 'oui';
+      montrer(false);
+      if (accord) charger();
+    }),
+  );
+
+  // Pastille du pied de page, et bouton de la page de confidentialité.
+  document.querySelectorAll<HTMLButtonElement>('[data-consent-ouvrir]').forEach((reglage) => {
+    reglage.hidden = false;
+    reglage.addEventListener('click', () => {
+      montrer(true);
+      bandeau.querySelector<HTMLButtonElement>(`[data-consent-choix="${accord ? 'oui' : 'non'}"]`)?.focus();
+    });
+  });
+
+  if (accord) charger();
+  else if (lire() === null) montrer(true);
+}
+
 // ---------- Fiches des projets, par-dessus la page ----------
 // Un clic sur une tuile fait grandir la fiche (<dialog>) depuis la tuile jusqu'à couvrir la page ; elle
 // y rentre en se refermant (bouton, Échap ou clic sur le voile). L'adresse suit (/#projet-<n>) :
@@ -381,6 +449,7 @@ if (sheets.length && 'showModal' in HTMLDialogElement.prototype) {
     if (!sheet.open) {
       sheet.showModal();
       sheet.querySelector<HTMLElement>('.sheet-scroll')!.scrollTop = 0;
+      compter(`${location.pathname}#${sheet.id}`, sheet.querySelector('h2')?.textContent?.trim() ?? sheet.id);
     }
     animer(sheet, true).catch(() => {});
   }
