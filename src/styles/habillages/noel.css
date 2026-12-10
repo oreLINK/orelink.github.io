@@ -1,8 +1,17 @@
-/* Habillage Noël (voir THEMES.md) : fond rouge et vert, neige qui tombe ; ciel étoilé la nuit. */
+/* Habillage Noël (voir THEMES.md) : neige qui tombe sur un fond rouge et vert ; ciel étoilé la
+   nuit. La neige a de la profondeur : petits flocons au loin, gros flocons flous au premier plan,
+   cristaux à six branches qui tournoient (Noel.astro). */
 
-:root[data-habillage="noel"] { --light: #FFF7EE; --shade-1: #F1CDCA; --shade-2: #CFE6D3; --flake: rgb(148 163 184 / 0.55); }
+:root[data-habillage="noel"] { --light: #FFF7EE; --shade-1: #F1CDCA; --shade-2: #CFE6D3; --flake: rgb(148 163 184 / 0.55); --crystal: rgb(120 140 165 / 0.6); }
 @media (prefers-color-scheme: dark) {
-  :root[data-habillage="noel"]:not([data-theme="light"]) { --light: #2D1818; --shade-1: #321515; --shade-2: #12291C; --flake: rgb(241 245 249 / 0.6); }
+  :root[data-habillage="noel"]:not([data-theme="light"]) { --light: #2D1818; --shade-1: #321515; --shade-2: #12291C; --flake: rgb(241 245 249 / 0.6); --crystal: rgb(241 245 249 / 0.55); }
 }
-:root[data-habillage="noel"][data-theme="dark"] { --light: #2D1818; --shade-1: #321515; --shade-2: #12291C; --flake: rgb(241 245 249 / 0.6); }
+:root[data-habillage="noel"][data-theme="dark"] { --light: #2D1818; --shade-1: #321515; --shade-2: #12291C; --flake: rgb(241 245 249 / 0.6); --crystal: rgb(241 245 249 / 0.55); }
 [data-habillage="noel"] .decor-noel { display: block; }
+
+/* Premier plan : flou de profondeur, un peu plus discret pour ne pas gêner la lecture. */
+.no-near { filter: blur(1.5px); opacity: 0.7; }
+.no-crystal {
+  position: absolute; left: var(--x); top: var(--top); width: var(--s); height: var(--s);
+  fill: none; stroke: var(--crystal); stroke-width: 1.3; stroke-linecap: round;
+}

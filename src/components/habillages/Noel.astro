@@ -1,16 +1,67 @@
 ---
 // Décor Noël (voir THEMES.md), derrière le contenu et caché hors période.
 // Jour : neige qui tombe sur un fond rouge et vert. Nuit : neige et ciel étoilé.
+// La neige a de la profondeur : les petits flocons au loin, quelques gros flocons flous au premier
+// plan, et des cristaux à six branches qui tournoient en tombant.
 import Etoiles from './Etoiles.astro';
 import Flocons from './Flocons.astro';
+import { hasard, vars } from '../../lib/decor';
+
+const h = hasard(13);
+// Gros flocons du premier plan : plus grands, flous, plus rapides (ils sont « plus près »).
+const proches = Array.from({ length: 5 }, (_, i) => ({
+  x: h.entre(4, 96),
+  top: h.entre(0, 95),
+  s: h.parmi([9, 10, 12]),
+  dur: h.entre(9, 14),
+  delay: h.entre(-14, 0),
+  drift: h.entre(-36, 36, 0),
+  large: i >= 2,
+}));
+// Cristaux : chute en tournoyant (keyframes fall de commun.css).
+const cristaux = Array.from({ length: 5 }, (_, i) => ({
+  x: h.entre(5, 95),
+  top: h.entre(0, 90),
+  s: h.parmi([18, 20, 24, 28]),
+  dur: h.entre(18, 28),
+  delay: h.entre(-28, 0),
+  drift: h.entre(-40, 40, 0),
+  spin: `${h.parmi([-1, 1]) * h.entre(120, 260, 0)}deg`,
+  large: i >= 2,
+}));
 ---
 
 <div class="decor decor-noel" aria-hidden="true">
+  <svg width="0" height="0" style="position:absolute" focusable="false">
+    <symbol id="no-cristal" viewBox="0 0 24 24">
+      <g id="no-branche"><path d="M12 12V2.5M12 5.6 9.6 3.4M12 5.6l2.4-2.2M12 8.8l-1.9-1.7M12 8.8l1.9-1.7" /></g>
+      {[60, 120, 180, 240, 300].map((r) => <use href="#no-branche" transform={`rotate(${r} 12 12)`} />)}
+    </symbol>
+  </svg>
   <div class="decor-jour">
-    <Flocons nombre={14} larges={8} graine={9} />
+    <Flocons nombre={16} larges={9} graine={9} />
   </div>
   <div class="decor-nuit">
     <Etoiles nombre={6} larges={3} hauteur={45} graine={10} />
-    <Flocons nombre={14} larges={8} graine={11} />
+    <Flocons nombre={16} larges={9} graine={11} />
   </div>
+  {
+    proches.map((f) => (
+      <span
+        class:list={['x-flake x-snow no-near', { 'is-wide': f.large }]}
+        style={vars({ x: `${f.x}%`, top: `${f.top}vh`, s: `${f.s}px`, dur: `${f.dur}s`, delay: `${f.delay}s`, drift: `${f.drift}px` })}
+      />
+    ))
+  }
+  {
+    cristaux.map((c) => (
+      <svg
+        class:list={['no-crystal x-fall', { 'is-wide': c.large }]}
+        style={vars({ x: `${c.x}%`, top: `${c.top}vh`, s: `${c.s}px`, dur: `${c.dur}s`, delay: `${c.delay}s`, drift: `${c.drift}px`, spin: c.spin })}
+        focusable="false"
+      >
+        <use href="#no-cristal" />
+      </svg>
+    ))
+  }
 </div>
