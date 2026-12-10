@@ -3,7 +3,7 @@ import { PAR_DEFAUT, type Langue } from './i18n';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-/** "projets/terminus/" → "/projets/terminus/" (avec la base du site) ; en anglais → "/en/projets/terminus/". */
+/** "madeby/" → "/madeby/" (avec la base du site) ; en anglais → "/en/madeby/". */
 export const url = (chemin = '', langue: Langue = PAR_DEFAUT) =>
   `${BASE}/${langue === PAR_DEFAUT ? '' : `${langue}/`}${chemin.replace(/^\//, '')}`;
 

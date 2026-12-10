@@ -1,6 +1,6 @@
 // Comportements de la page : thème clair ou sombre, menu des langues, apparition au défilement,
-// durées « en cours » tenues à jour, badge de la page Made by, et animations des habillages (feux
-// d'artifice du Nouvel An).
+// filtres et fiches des projets par-dessus la page, durées « en cours » tenues à jour, badge de la page Made by,
+// et animations des habillages (feux d'artifice du Nouvel An).
 
 import { anneeQuiCommence, duree } from '../lib/dates';
 import type { Langue } from '../lib/i18n';
@@ -181,6 +181,58 @@ syncFolding();
 addEventListener('resize', syncFolding);
 document.fonts?.ready.then(syncFolding);
 
+// ---------- Filtres des projets, à deux niveaux (comme dans Bluebird) ----------
+// Le choix est un chemin : [], ['experience'], ['experience', 'thelio']. Sans choix, la barre montre
+// les cadres ; un cadre choisi reste seul, rempli avec un ×, suivi de ses entreprises ou diplômes.
+// Toucher une pastille choisie la retire, avec le niveau d'après. La section se replie à nouveau et
+// son compteur suit les projets affichés.
+
+const barreFiltres = document.querySelector<HTMLElement>('[data-filtres]');
+const sectionFiltree = barreFiltres?.closest<HTMLElement>('.section');
+if (barreFiltres && sectionFiltree) {
+  const puces = [...barreFiltres.querySelectorAll<HTMLButtonElement>('[data-filtre]')];
+  const tuiles = [...sectionFiltree.querySelectorAll<HTMLElement>('[data-cadre]')];
+  const compteur = sectionFiltree.querySelector<HTMLElement>('.section-count');
+  const fold = sectionFiltree.querySelector<HTMLElement>('[data-fold]');
+  const toggle = fold?.querySelector<HTMLButtonElement>('.fold-toggle');
+  let chemin: string[] = [];
+
+  const appliquer = () => {
+    puces.forEach((puce) => {
+      const niveau = Number(puce.dataset.niveau);
+      const parent = niveau === 1 || puce.dataset.parent === chemin[0];
+      const choisie = parent && chemin[niveau - 1] === puce.dataset.filtre;
+      puce.hidden = niveau === 1 ? chemin.length > 0 && !choisie : !parent || (chemin.length > 1 && !choisie);
+      puce.setAttribute('aria-pressed', String(choisie));
+      if (choisie) puce.setAttribute('aria-label', `${barreFiltres.dataset.labelRetirer} : ${puce.textContent?.trim()}`);
+      else puce.removeAttribute('aria-label');
+    });
+    let nombre = 0;
+    tuiles.forEach((tuile) => {
+      const garde = (!chemin[0] || tuile.dataset.cadre === chemin[0]) && (!chemin[1] || tuile.dataset.lieu === chemin[1]);
+      // Les tuiles qui reviennent montent doucement à leur place.
+      if (garde && tuile.hidden && !still) tuile.animate([{ opacity: 0, transform: 'translateY(10px) scale(0.98)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      tuile.hidden = !garde;
+      if (garde) nombre++;
+    });
+    if (compteur) compteur.textContent = String(nombre);
+    if (fold && toggle) {
+      toggle.dataset.labelMore = `${toggle.dataset.labelTout} (${nombre})`;
+      setOpen(fold, toggle, false);
+      syncFolding();
+    }
+  };
+
+  puces.forEach((puce) =>
+    puce.addEventListener('click', () => {
+      const niveau = Number(puce.dataset.niveau);
+      const avant = chemin.slice(0, niveau - 1);
+      chemin = puce.getAttribute('aria-pressed') === 'true' ? avant : [...avant, puce.dataset.filtre!];
+      appliquer();
+    }),
+  );
+}
+
 // ---------- Langues : niveau en bulle au survol, au focus ou au toucher ----------
 
 const langs = [...document.querySelectorAll<HTMLElement>('[data-lang]')];
@@ -263,8 +315,128 @@ if (madeBy && donneesBadge) {
   });
 }
 
+// ---------- Fiches des projets, par-dessus la page ----------
+// Un clic sur une tuile fait grandir la fiche (<dialog>) depuis la tuile jusqu'à couvrir la page ; elle
+// y rentre en se refermant (bouton, Échap ou clic sur le voile). L'adresse suit (/#projet-<slug>) :
+// le bouton Retour referme la fiche, et un lien vers une fiche l'ouvre dès l'arrivée.
+
+const sheets = [...document.querySelectorAll<HTMLDialogElement>('[data-sheet]')];
+if (sheets.length && 'showModal' in HTMLDialogElement.prototype) {
+  const tuileDe = (sheet: HTMLDialogElement) =>
+    document.querySelector<HTMLAnchorElement>(`[data-sheet-open][href="#${sheet.id}"]`)?.closest<HTMLElement>('.tile') ?? null;
+  const parId = (id: string) => sheets.find((s) => s.id === id && id !== '');
+  const animations = new WeakMap<HTMLDialogElement, Animation[]>();
+
+  // Le panneau part du cadre de la tuile et s'étire jusqu'au sien, en transform et opacity seulement
+  // (calculés par la carte graphique : pas d'à-coups). Le contenu n'apparaît qu'une fois le panneau
+  // presque en place, et s'efface d'abord à la fermeture, avant que le panneau ne rentre dans sa
+  // tuile et s'y fonde. Sans tuile visible (arrivée par un lien), un simple fondu.
+  function animer(sheet: HTMLDialogElement, ouverture: boolean): Promise<unknown> {
+    animations.get(sheet)?.forEach((a) => a.cancel());
+    if (still || !sheet.animate) return Promise.resolve();
+    const panel = sheet.querySelector<HTMLElement>('.sheet-panel')!;
+    const contenu = [sheet.querySelector<HTMLElement>('.sheet-body')!, sheet.querySelector<HTMLElement>('.sheet-close')!];
+    const r = tuileDe(sheet)?.getBoundingClientRect();
+    const visible = !!r && r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+    // Le mouvement et les fondus ont chacun leur minutage. À l'ouverture, un élan qui ralentit en
+    // arrivant ; à la fermeture, une courbe douce et symétrique, l'état final tenu (fill) jusqu'à la
+    // fermeture du dialog, pour qu'il ne réapparaisse pas une image.
+    const DUREE = ouverture ? 560 : 440;
+    const tenu = { fill: 'forwards' as const };
+    const fondu = (el: HTMLElement, images: Keyframe[], duree = DUREE) => el.animate(images, { duration: duree, easing: 'linear', ...(ouverture ? {} : tenu) });
+    let liste: Animation[];
+    if (visible) {
+      const p = panel.getBoundingClientRect();
+      const tuile = `translate(${r.left - p.left}px, ${r.top - p.top}px) scale(${r.width / p.width}, ${r.height / p.height})`;
+      const mouvement = ouverture
+        ? panel.animate([{ transform: tuile }, { transform: 'none' }], { duration: DUREE, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' })
+        : panel.animate([{ transform: 'none' }, { transform: tuile }], { duration: DUREE, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', ...tenu });
+      liste = ouverture
+        ? [
+            mouvement,
+            fondu(panel, [{ opacity: 0 }, { opacity: 1 }], 120), // le panneau se détache de la tuile
+            ...contenu.map((el) => fondu(el, [{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1, offset: 0.75 }, { opacity: 1 }])),
+          ]
+        : [
+            mouvement,
+            fondu(panel, [{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }]), // et s'y fond en arrivant
+            ...contenu.map((el) => fondu(el, [{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0 }])),
+          ];
+    } else {
+      const loin = { opacity: 0, transform: 'translateY(1.5rem) scale(0.97)' };
+      const pres = { opacity: 1, transform: 'none' };
+      liste = [panel.animate(ouverture ? [loin, pres] : [pres, loin], { duration: ouverture ? 380 : 280, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', ...(ouverture ? {} : tenu) })];
+    }
+    sheet.classList.add('is-animating');
+    animations.set(sheet, liste);
+    const fin = Promise.all(liste.map((a) => a.finished));
+    fin.then(() => sheet.classList.remove('is-animating'), () => {});
+    return fin;
+  }
+
+  function ouvrir(sheet: HTMLDialogElement) {
+    if (sheet.open && !sheet.classList.contains('is-closing')) return;
+    sheets.forEach((s) => s !== sheet && s.open && s.close());
+    sheet.classList.remove('is-closing');
+    if (!sheet.open) {
+      sheet.showModal();
+      sheet.querySelector<HTMLElement>('.sheet-scroll')!.scrollTop = 0;
+    }
+    animer(sheet, true).catch(() => {});
+  }
+
+  function fermer(sheet: HTMLDialogElement) {
+    if (!sheet.open || sheet.classList.contains('is-closing')) return;
+    sheet.classList.add('is-closing');
+    animer(sheet, false).then(
+      () => sheet.classList.contains('is-closing') && sheet.close(),
+      () => {}, // rouverte pendant la fermeture
+    );
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-sheet-open]').forEach((lien) =>
+    lien.addEventListener('click', (e) => {
+      const sheet = parId(lien.hash.slice(1));
+      if (!sheet) return;
+      e.preventDefault();
+      history.pushState({ fiche: sheet.id }, '', lien.hash);
+      ouvrir(sheet);
+    }),
+  );
+
+  sheets.forEach((sheet) => {
+    sheet.querySelector('[data-sheet-close]')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      fermer(sheet);
+    });
+    sheet.addEventListener('click', (e) => e.target === sheet && fermer(sheet)); // le voile, autour du panneau
+    sheet.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      fermer(sheet);
+    });
+    // Fermée (par nous ou par le navigateur) : l'adresse quitte la fiche, le focus revient à la tuile.
+    sheet.addEventListener('close', () => {
+      sheet.classList.remove('is-closing', 'is-animating');
+      animations.get(sheet)?.forEach((a) => a.cancel()); // l'état tenu de la fermeture
+      if (location.hash === `#${sheet.id}`) {
+        if (history.state?.fiche === sheet.id) history.back();
+        else history.replaceState(null, '', location.pathname + location.search);
+      }
+      tuileDe(sheet)?.querySelector<HTMLElement>('[data-sheet-open]')?.focus({ preventScroll: true });
+    });
+  });
+
+  const suivreAdresse = () => {
+    const cible = parId(decodeURIComponent(location.hash.slice(1)));
+    sheets.forEach((s) => s !== cible && fermer(s));
+    if (cible) ouvrir(cible);
+  };
+  addEventListener('popstate', suivreAdresse);
+  suivreAdresse();
+}
+
 // ---------- Liens externes : dans un nouvel onglet ----------
-// Les liens internes du site sont relatifs (« /projets/… ») : une adresse complète (https://…) mène
+// Les liens internes du site sont relatifs (« /madeby/ ») : une adresse complète (https://…) mène
 // toujours ailleurs, même sur le même domaine (ex. les projets en ligne sous orelink.github.io).
 
 document.querySelectorAll<HTMLAnchorElement>('a[href^="http://"], a[href^="https://"]').forEach((a) => {

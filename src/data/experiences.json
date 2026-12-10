@@ -96,6 +96,7 @@
   {
     "id": "millesima",
     "entreprise": "Millesima SA",
+    "nomCourt": "Millesima",
     "logo": "logos/millesima.png",
     "postes": [
       {

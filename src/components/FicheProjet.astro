@@ -1,0 +1,85 @@
+---
+// Fiche d'un projet, par-dessus la page : un <dialog> qui naît de la tuile cliquée et défile seul
+// (ouverture, fermeture, adresse /#projet-<slug> : ui.ts). Sans JavaScript, le lien de la tuile y mène
+// quand même (:target, global.css). Le contenu est le corps de src/content/projets/<slug>/fr.md, ou
+// de en.md sur la page anglaise ; sans en.md, la fiche reste en français, avec un bandeau.
+import { render } from 'astro:content';
+import Icon from './Icon.astro';
+import Tags from './Tags.astro';
+import { statuts, type Projet } from '../lib/projets';
+import { dateLisible } from '../lib/dates';
+import { reglages } from '../lib/reglages';
+import { langueDe } from '../lib/i18n';
+
+interface Props {
+  projet: Projet;
+}
+const { projet } = Astro.props;
+const langue = langueDe(Astro.url);
+const { t } = reglages(langue);
+const p = projet.data;
+const statut = statuts(t)[p.statut];
+const { Content } = await render(projet.texte); // une tuile par question (src/lib/tuiles.ts)
+const lang = projet.traduit ? undefined : 'fr'; // projet non traduit, sur la page anglaise
+const id = `projet-${projet.id}`;
+---
+
+<dialog class="sheet" id={id} aria-labelledby={`titre-${id}`} data-sheet>
+  <div class="sheet-panel glass">
+    <a class="icon-btn glass sheet-close" href="#projets" aria-label={t.fermer} title={t.fermer} data-sheet-close><Icon name="close" /></a>
+
+    <div class="sheet-scroll">
+      <div class="sheet-body stack">
+        <header class="project-intro">
+          <span class="app-icon is-lg" style={p.couleur && `--c: ${p.couleur}`} aria-hidden="true">{p.titre[0]}</span>
+          <div>
+            <p class="eyebrow">{t.ficheProjet}</p>
+            <h2 id={`titre-${id}`} lang={lang}>{p.titre}</h2>
+            <p class="lead" lang={lang}>{p.resume}</p>
+          </div>
+          {
+            (p.lien || p.depot) && (
+              <div class="actions">
+                {p.lien && <a class="btn" href={p.lien}>{t.voirLeProjet} <Icon name="external" class="icon-sm" /></a>}
+                {p.depot && <a class="btn btn-soft" href={p.depot}><Icon name="code" class="icon-sm" /> {t.codeSource}</a>}
+              </div>
+            )
+          }
+        </header>
+
+        {!projet.traduit && <p class="notice">{t.projetNonTraduit}</p>}
+
+        <dl class="tile glass facts-tile">
+          <div>
+            <dt>{t.statut}</dt>
+            <dd><span class:list={['badge', `is-${p.statut}`, `tone-${statut.ton}`]}>{statut.mot}</span></dd>
+          </div>
+          <div>
+            <dt>{t.commenceEn}</dt>
+            <dd>{dateLisible(p.date, langue)}</dd>
+          </div>
+          {
+            p.role && (
+              <div>
+                <dt>{t.role}</dt>
+                <dd lang={lang}>{p.role}</dd>
+              </div>
+            )
+          }
+          {
+            p.stack.length > 0 && (
+              <div class="is-wide">
+                <dt>{t.technologies}</dt>
+                <dd><Tags items={p.stack} label={t.technologies} /></dd>
+              </div>
+            )
+          }
+        </dl>
+
+        <article class="stack fiche" lang={lang}>
+          <Content />
+        </article>
+      </div>
+    </div>
+  </div>
+</dialog>

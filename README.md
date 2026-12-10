@@ -3,8 +3,8 @@
 # oreLINK · Portfolio
 
 **Portfolio of Aurélien Bertrand, Data Engineer based in Bordeaux, France.**
-A static site in French and English, driven entirely by data files: a profile page, a
-projects page with one overview per project, and tech notes (optional).
+A single-page static site in French and English, driven entirely by data files: a profile
+in CV form, with every project opening its overview on top of the page.
 
 [**orelink.github.io**](https://orelink.github.io) · [English version](https://orelink.github.io/en/)
 
@@ -23,8 +23,9 @@ projects page with one overview per project, and tech notes (optional).
   themes all live in JSON files. No content is hard-coded.
 - **Validated at build time**: every file is checked against a schema (zod). A malformed
   date, an invalid color or a broken translation blocks deployment with a precise error.
-- **Projects and notes**: every project has an overview page; notes (*billets*) can be
-  linked to a project, are written in Markdown in both languages and come with an RSS feed.
+- **Projects**: one Markdown file per project; clicking its tile grows the overview over the
+  page, with links to the live project and its source code. Each overview has its own
+  address (`/#projet-<name>`), and the Back button closes it.
 - **Bilingual**: French at `/`, English at `/en/`, on the same page. Translation files hold
   only the text; everything else comes from the French source.
 - **Light and dark**: follows the device setting, with a toggle to switch.
@@ -75,8 +76,8 @@ Everything on the page comes from these files; the code never needs to change.
 | `src/data/formations.json` | Education |
 | `src/data/certifications.json` | Certifications |
 | `src/data/benevolat.json` | Volunteering |
-| `src/content/projets/*.md` | Projects: one file per project (tile and overview page) |
-| `src/content/articles/<name>/` | Notes: one folder per note, `fr.md`, optional `en.md`, images |
+| `src/content/projets/<name>/` | Projects: one folder per project, `fr.md`, optional `en.md` |
+| `src/data/projets.json` | Project settings, by `id` (the folder name): shown locally and/or on the live site |
 | `src/data/en/*.json` | English translation (text only) |
 | `src/data/themes.json` | Seasonal and holiday skins, see [THEMES.md](THEMES.md) |
 
@@ -90,30 +91,17 @@ computed automatically, from most recent to oldest.
   (`npm run build`, i.e. the live site and `npm run preview`). Each block has the same keys:
 
   ```json
-  "profil": { "experience": true, "formation": true, "certifications": true, "benevolat": true },
-  "projets": { "aLaUne": true, "page": true, "fiches": "auto" },
-  "billets": false,
+  "profil": { "experience": true, "projets": true, "formation": true, "certifications": true, "benevolat": true },
   "madeBy": true
   ```
 
-  - `profil`: the sections of the profile page.
-  - `projets.aLaUne`: the "Featured projects" section of the profile page.
-  - `projets.page`: the `/projets/` page, its navigation link and every link to it ("All
-    projects", breadcrumb, "Back to Projects").
-  - `projets.fiches`: the `/projets/<name>/` overview pages and every link to them
-    ("View details"). `"auto"` (the default) follows `projets.page`. Without overviews, a
-    project linked from a note points to the Projects page instead, or to nothing.
-  - `billets`: the notes section (navigation link, pages, RSS feed). Notes are still
-    validated at build time either way.
+  - `profil`: the sections of the page (`projets`: the Projects section and its overviews).
+  - Which projects are shown is set per project in `src/data/projets.json` (see below).
   - `madeBy`: the unlisted `/madeby/` page (see below).
-
-  With only the profile left, the navigation bar disappears.
 - `sections`: array order is page order; `titre` changes a section's heading. An empty
   section disappears on its own.
 - `hauteurSectionRepliee`: above this height (in pixels), a section collapses behind a
   "Show all" button.
-- `projetsALaUne`: how many project tiles the home page shows (the first ones by `ordre`);
-  the Projects page shows them all.
 - `couleurs.accentClair` / `couleurs.accentSombre`: button and link color in light and dark
   themes (`#RRGGBB`), used when no skin is active.
 - `textes`: every label on the site ("Contact me", "See more"…).
@@ -146,9 +134,33 @@ ongoing position or commitment, use `"fin": null`: the page shows "Present" and 
 **Logos**: optional `logo` field, a path inside `public/` (e.g. `"logos/acme.png"`) or a URL.
 Square images work best (400 × 400). Without a logo, initials are shown.
 
-**Projects**: a `src/content/projets/<name>.md` file creates a tile on the `/projets/` page
-(and on the home page if it is among the first `projetsALaUne`) **and** a `/projets/<name>/`
-overview page. Keep it to the big picture; the details go in notes.
+**Projects**: a `src/content/projets/<name>/fr.md` file creates a tile in the Projects section
+(two per row, one on phones, collapsed behind "Show all" like the other sections) **and** its
+overview, which opens on top of the page when the tile is clicked (address `/#projet-<name>`).
+The "View project" and "Source code" buttons appear only when `lien` and `depot` are set:
+leave `depot` out for a private repository.
+
+**Project settings** (`src/data/projets.json`): one entry per project, by `id` (its folder
+name), listing every project:
+
+```json
+{ "id": "poudreuse", "affichage": { "local": true, "deploye": false } }
+```
+
+`affichage.local` applies to `npm run dev`, `affichage.deploye` to the live site. A project that
+is not shown is left out of the generated pages entirely (no tile, no overview, no filter, in
+either language), e.g. to preview it locally before publishing it. A project folder missing from
+the file, or an `id` with no folder, fails the build, even while the Projects section is off.
+
+**Project filters**: two levels above the tiles. Level 1 is the setting of the project:
+*Professionnel*, *Académique* or *Personnel*. Level 2 is the company or the degree, taken from
+`experiences.json` and `formations.json` (same names, logos, translations and order as the CV).
+A project gets its setting from one header field: `experience: thelio` (an `id` of
+`experiences.json`), `formation: master-miage` (an `id` of `formations.json`), or neither for a
+personal project. An unknown `id` fails the build. Only choices that have projects are offered, a
+level appears only with at least two choices, and the whole bar stays hidden while every project
+has the same setting. Long names get a short version for the chips with an optional `nomCourt`
+field in `experiences.json` / `formations.json` (translatable in `src/data/en/`).
 
 ```yaml
 ---
@@ -162,6 +174,7 @@ depot: https://github.com/…   # source code (optional)
 stack: [HTML, CSS]
 ordre: 1                      # optional: forces the order (lowest first)
 couleur: "#E8962E"            # optional: badge color
+experience: thelio            # optional: professional project (or formation: master-miage)
 ---
 
 ## Quelle était la situation au départ ?
@@ -183,41 +196,8 @@ overview follows the same five questions, in this order:
 5. **Qu'est-ce que j'en ai tiré ?** What worked, what I would do differently, what's next.
    For a project still in progress: **Où j'en suis ?**
 
-Skip a question rather than leave it empty. Keep a page to a two- or three-minute read:
-details belong in a note. Put a non-breaking space before `?`.
-
-</details>
-
-<details>
-<summary><strong>Notes (billets)</strong></summary>
-
-One folder per note in `src/content/articles/`; the folder name is the address
-(`/articles/<name>/`, `/en/articles/<name>/`). Images go in the folder, next to the text, and
-are referenced as `![Description](./chart.png)`.
-
-`fr.md` holds the full header and the French text:
-
-```yaml
----
-titre: Forecasting powder…
-resume: One or two sentences.
-date: 2026-10-21            # publication date (YYYY-MM-DD)
-miseAJour: 2026-11-02       # optional: last significant update
-projet: bluebird            # optional: file name of the related project
-sujets: [Data, Météo]       # topics: in the RSS feed only, not shown for now
-brouillon: true             # optional: shown with `npm run dev`, never published
----
-
-Text…
-```
-
-`en.md` (optional) holds only the translation: `titre`, `resume`, optionally `sujets`, and
-the English text. Without it, the English page shows the French text with a notice. An
-unknown project, an unknown field in `en.md` or an `en.md` without `fr.md` fails the build.
-
-The notes section only appears when `affichage → billets` is `true` in `site.json` and at
-least one note is published. Drafts count as published with `npm run dev` only: set
-`affichage.local.billets` to `true` to preview them.
+Skip a question rather than leave it empty. Keep an overview to a two- or three-minute read.
+Put a non-breaking space before `?`.
 
 </details>
 
@@ -232,8 +212,11 @@ logos, links…) comes from the French file with the same name.
 - Lists without an `id` (positions within a company, profile languages) follow the French
   order; plain text lists (skills) are replaced as a whole.
 - A missing field stays in French; an unknown field or `id` fails the build.
-- Project pages are written in French only; the surrounding interface is translated.
-- Notes are translated with an `en.md` next to `fr.md` (see above).
+- Projects are translated with an `en.md` next to `fr.md`, holding only `titre`, `resume`,
+  `role`, optionally `stack` (replaced as a whole), and the English text. Everything else (dates,
+  links, status, color, setting) comes from `fr.md`. Without `en.md`, the English page shows the
+  French text with a notice. An unknown field in `en.md` or an `en.md` without `fr.md` fails the
+  build. In the timeline layout, "Avant / Pendant / Après" become "Before / During / After".
 
 </details>
 
@@ -251,13 +234,12 @@ the coffee logo is the official one, `public/logos/buymeacoffee.svg`.
 ```
 src/
 ├── data/                   # content and settings (JSON); data/en/: translations
-├── content/projets/        # one Markdown file per project
-├── content/articles/       # one folder per note (fr.md, en.md, images)
+├── content/projets/        # one folder per project (fr.md, en.md)
 ├── content.config.ts       # data schemas
 ├── lib/                    # settings per language, translations, dates, links, decor
 ├── layouts/Base.astro      # <head>, pre-render scripts, header and footer
-├── vues/                   # pages shared by both languages: profile, projects, notes
-├── pages/                  # routes: /, /projets/…, /articles/… (and /en/…), 404
+├── vues/                   # pages shared by both languages: profile, Made by
+├── pages/                  # routes: /, /madeby/ (and /en/…), 404
 ├── components/
 │   ├── sections/           # one home page section per file
 │   └── habillages/         # decor for the seasonal and holiday skins

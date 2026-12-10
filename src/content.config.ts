@@ -1,4 +1,4 @@
-import { defineCollection, reference, z } from 'astro:content';
+import { defineCollection, z } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 
 // Toutes les données sont validées au build : une date mal écrite ou un champ manquant fait
@@ -13,12 +13,16 @@ const date = z
 const image = z.string().optional();
 const lien = z.string().url().optional();
 const competences = z.array(z.string()).default([]);
+// Nom d'une entreprise ou d'un diplôme dans les filtres de la section Projets, s'il est trop long
+// (sinon l'entreprise, ou le diplôme suivi du domaine).
+const nomCourt = z.string().optional();
 
 // ── Expérience : une entreprise, un ou plusieurs postes (comme sur LinkedIn) ─────────────────
 const experiences = defineCollection({
   loader: file('src/data/experiences.json'),
   schema: z.object({
     entreprise: z.string(),
+    nomCourt,
     logo: image,
     site: lien,
     postes: z
@@ -46,6 +50,7 @@ const formations = defineCollection({
     logo: image,
     diplome: z.string(),
     domaine: z.string().optional(),
+    nomCourt,
     debut: date.optional(),
     fin: date.nullable().optional(),
     note: z.string().optional(),
@@ -84,58 +89,46 @@ const benevolat = defineCollection({
   }),
 });
 
-// ── Projets : un fichier Markdown par projet ─────────────────────────────────────────────────
-// L'en-tête (frontmatter) remplit la carte de la page d'accueil ; le corps est la page de doc
-// « comment je l'ai réalisé », publiée à /projets/<nom-du-fichier>/.
-const projets = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/projets' }),
-  schema: z.object({
-    titre: z.string(),
-    resume: z.string(),
-    date: date, // début du projet
-    statut: z.enum(['en-ligne', 'en-cours', 'archive']),
-    role: z.string().optional(),
-    lien: lien, // le projet en ligne
-    depot: lien, // le code source
-    stack: z.array(z.string()).default([]),
-    ordre: z.number().optional(), // pour forcer l'ordre d'affichage (le plus petit d'abord)
-    couleur: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Couleur attendue : #RRGGBB').optional(), // pastille de la carte
-  }),
-});
-
-// ── Billets : un dossier par billet, src/content/articles/<nom>/ ────────────────────────────
-// fr.md porte l'en-tête complet et le texte ; en.md (facultatif) seulement le titre, le résumé
-// (et les sujets) traduits, plus le texte. Les images se rangent dans le dossier, à côté du texte.
-// Publiés à /articles/<nom>/ et /en/articles/<nom>/.
-// YAML lit 2026-10-21 (sans guillemets) comme une date : on la remet en texte « AAAA-MM-JJ ».
-const jour = z.preprocess(
-  (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v),
-  z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Format attendu : AAAA-MM-JJ (ex. 2026-10-21)'),
-);
+// ── Projets : un dossier par projet, src/content/projets/<nom>/ ─────────────────────────────
+// fr.md porte l'en-tête complet et le texte ; en.md (facultatif) seulement les textes traduits
+// (titre, résumé, rôle, technologies) et le texte. L'en-tête remplit la tuile de la section Projets ;
+// le corps est la fiche « comment je l'ai réalisé », qui s'ouvre par-dessus la page au clic sur la
+// tuile (adresse : /#projet-<nom>, le nom du dossier).
+// Son cadre sert aux filtres de la section : `experience` (id de src/data/experiences.json) pour un
+// projet pro, `formation` (id de src/data/formations.json) pour un projet d'études, aucun des deux
+// pour un projet perso. Un id inconnu fait échouer le build (src/lib/projets.ts).
 const dossier = ({ entry }: { entry: string }) => entry.split('/')[0];
 
-const billets = defineCollection({
-  loader: glob({ pattern: '*/fr.md', base: './src/content/articles', generateId: dossier }),
-  schema: z.object({
-    titre: z.string(),
-    resume: z.string(),
-    date: jour, // publication
-    miseAJour: jour.optional(),
-    projet: reference('projets').optional(), // nom du fichier du projet (ex. bluebird)
-    sujets: z.array(z.string()).default([]),
-    brouillon: z.boolean().default(false), // visible avec `npm run dev`, absent du site publié
-  }),
-});
-
-const billetsEn = defineCollection({
-  loader: glob({ pattern: '*/en.md', base: './src/content/articles', generateId: dossier }),
+const projets = defineCollection({
+  loader: glob({ pattern: '*/fr.md', base: './src/content/projets', generateId: dossier }),
   schema: z
     .object({
       titre: z.string(),
       resume: z.string(),
-      sujets: z.array(z.string()).optional(), // remplace la liste française en entier
+      date: date, // début du projet
+      statut: z.enum(['en-ligne', 'en-cours', 'archive']),
+      role: z.string().optional(),
+      lien: lien, // le projet en ligne
+      depot: lien, // le code source
+      stack: z.array(z.string()).default([]),
+      ordre: z.number().optional(), // pour forcer l'ordre d'affichage (le plus petit d'abord)
+      couleur: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Couleur attendue : #RRGGBB').optional(), // pastille de la carte
+      experience: z.string().optional(), // projet pro : l'entreprise
+      formation: z.string().optional(), // projet d'études : le diplôme
+    })
+    .refine((p) => !(p.experience && p.formation), 'Un projet a un seul cadre : experience ou formation, pas les deux'),
+});
+
+const projetsEn = defineCollection({
+  loader: glob({ pattern: '*/en.md', base: './src/content/projets', generateId: dossier }),
+  schema: z
+    .object({
+      titre: z.string(),
+      resume: z.string(),
+      role: z.string().optional(),
+      stack: z.array(z.string()).optional(), // remplace la liste française en entier
     })
     .strict(), // un champ inconnu fait échouer le build, comme dans src/data/en/
 });
 
-export const collections = { experiences, formations, certifications, benevolat, projets, billets, billetsEn };
+export const collections = { experiences, formations, certifications, benevolat, projets, projetsEn };

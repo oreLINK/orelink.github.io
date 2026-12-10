@@ -48,7 +48,7 @@ immobile), et les décors sont allégés sur téléphone.
 | Thème | Période | Jour (clair) | Nuit (sombre) | Accent |
 |---|---|---|---|---|
 | **Halloween** | 1er – 31 oct. | Toile d'araignée et son araignée au bout d'un fil, feuilles qui tombent | Lune en croissant, étoiles, chauves-souris (dont une qui traverse le ciel) | Orange citrouille |
-| **Noël** | 1er – 26 déc. | Neige qui tombe sur un fond rouge et vert | Neige et ciel étoilé | Rouge |
+| **Noël** | 1er – 26 déc. | Neige en profondeur (flocons au loin, gros flocons flous devant, cristaux qui tournoient) sur un fond rouge et vert | La même neige sous un ciel étoilé | Rouge |
 | **Nouvel An** | 31 déc. – 2 janv. | Ballons dorés aux chiffres de la nouvelle année, confettis | Feux d'artifice : fusées, gerbes (pivoine, saule, anneau, crépitement) qui retombent | Doré |
 | **Fête de la musique** | 21 juin | Notes qui s'envolent, égaliseur en bas | Notes et égaliseur en néon, deux projecteurs qui balaient la scène | Violet |
 

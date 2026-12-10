@@ -1,0 +1,41 @@
+---
+// Barre de filtres de la section Projets, à deux niveaux (src/lib/projets.ts → filtresProjets).
+// Toutes les pastilles sont dans la page ; ui.ts n'affiche que celles du chemin choisi : les cadres,
+// puis, un cadre choisi, ce cadre (rempli, avec un ×) suivi de ses entreprises ou diplômes. Sans
+// JavaScript, la barre est masquée et tous les projets s'affichent.
+import Icon from './Icon.astro';
+import OrgMark from './OrgMark.astro';
+import type { filtresProjets } from '../lib/projets';
+import { reglages } from '../lib/reglages';
+import { langueDe } from '../lib/i18n';
+
+interface Props {
+  filtres: Awaited<ReturnType<typeof filtresProjets>>;
+}
+const { filtres } = Astro.props;
+const { t } = reglages(langueDe(Astro.url));
+const ICONES = { experience: 'briefcase', formation: 'cap', perso: 'heart' } as const;
+---
+
+{
+  filtres.length > 0 && (
+    <div class="filters" role="group" aria-label={t.filtrerProjets} data-filtres data-label-retirer={t.retirerFiltre}>
+      {filtres.map((f) => (
+        <button class="chip" type="button" aria-pressed="false" data-filtre={f.id} data-niveau="1">
+          <Icon name={ICONES[f.id]} class="icon-sm" />
+          <span>{f.nom}</span>
+          <Icon name="close" class="icon-sm chip-x" />
+        </button>
+      ))}
+      {filtres.flatMap((f) =>
+        f.sousFiltres.map((s) => (
+          <button class="chip" type="button" aria-pressed="false" data-filtre={s.id} data-niveau="2" data-parent={f.id} hidden>
+            <OrgMark name={s.nom} logo={s.logo} size="sm" />
+            <span>{s.nom}</span>
+            <Icon name="close" class="icon-sm chip-x" />
+          </button>
+        )),
+      )}
+    </div>
+  )
+}

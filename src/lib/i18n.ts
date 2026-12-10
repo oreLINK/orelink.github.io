@@ -15,7 +15,7 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 /** La langue d'une page, d'après son adresse (« /en/… » → anglais). */
 export const langueDe = (url: URL): Langue => (url.pathname.slice(BASE.length).startsWith('/en/') ? 'en' : 'fr');
 
-/** Le chemin d'une page sans sa langue : « /en/projets/x/ » → « projets/x/ ». */
+/** Le chemin d'une page sans sa langue : « /en/madeby/ » → « madeby/ ». */
 export const cheminSansLangue = (url: URL): string => url.pathname.slice(BASE.length).replace(/^\/(en\/)?/, '');
 
 const traductions = import.meta.glob<unknown>('../data/en/*.json', { eager: true, import: 'default' });

@@ -17,30 +17,24 @@
 
   "affichage": {
     "local": {
-      "profil": { "experience": true, "formation": true, "certifications": true, "benevolat": true },
-      "projets": { "aLaUne": true, "page": true, "fiches": "auto" },
-      "billets": true,
+      "profil": { "experience": true, "projets": true, "formation": true, "certifications": true, "benevolat": true },
       "madeBy": true
     },
     "deploye": {
-      "profil": { "experience": true, "formation": true, "certifications": true, "benevolat": true },
-      "projets": { "aLaUne": false, "page": false, "fiches": "auto" },
-      "billets": false,
+      "profil": { "experience": true, "projets": false, "formation": true, "certifications": true, "benevolat": true },
       "madeBy": true
     }
   },
 
   "sections": [
     { "id": "experience", "titre": "Expérience" },
-    { "id": "projets", "titre": "Projets à la une" },
+    { "id": "projets", "titre": "Projets" },
     { "id": "formation", "titre": "Formation" },
     { "id": "certifications", "titre": "Certifications" },
     { "id": "benevolat", "titre": "Bénévolat" }
   ],
 
   "hauteurSectionRepliee": 500,
-
-  "projetsALaUne": 3,
 
   "textes": {
     "meContacter": "Me contacter",
@@ -55,6 +49,11 @@
     "identifiant": "Identifiant",
     "afficherCertification": "Afficher la certification",
     "voirLaFiche": "Voir la fiche",
+    "fermer": "Fermer la fiche",
+    "projetNonTraduit": "Ce projet n'existe qu'en français.",
+    "filtrerProjets": "Filtrer les projets",
+    "retirerFiltre": "Retirer le filtre",
+    "cadres": { "experience": "Professionnel", "formation": "Académique", "perso": "Personnel" },
     "ficheProjet": "Fiche projet",
     "voirLeProjet": "Voir le projet",
     "codeSource": "Code source",
@@ -77,37 +76,7 @@
     "chez": "chez",
     "competences": "Compétences",
     "liensExternes": "Liens externes",
-    "retourAuxProjets": "Retour aux Projets",
-    "retourAuxBillets": "Retour aux Billets",
     "changerDeLangue": "Changer de langue",
-    "navigation": "Navigation principale",
-    "navProfil": "Profil",
-    "navProjets": "Projets",
-    "navBillets": "Billets",
-    "filAriane": "Fil d'Ariane",
-    "projetsTitre": "Projets",
-    "projetsIntro": "Ce que je construis à côté : un besoin du quotidien, un blocage qui m'agace ou une idée à tester. Chaque projet a sa fiche, et parfois des billets qui racontent les coulisses.",
-    "groupesProjets": {
-      "en-ligne": "En ligne",
-      "en-cours": "En cours",
-      "archive": "Archivés"
-    },
-    "tousLesProjets": "Tous les projets",
-    "billetsTitre": "Billets",
-    "billetsIntro": "Des billets tech, surtout sur la data : ce que j'apprends en construisant mes projets, et ce que les chiffres disent (ou pas) de l'actualité.",
-    "billet": "billet",
-    "billetsPluriel": "billets",
-    "derniersBillets": "Derniers billets",
-    "tousLesBillets": "Tous les billets",
-    "billetsSurCeProjet": "Billets sur ce projet",
-    "projetLie": "Projet lié",
-    "minDeLecture": "min de lecture",
-    "misAJourLe": "Mis à jour le",
-    "sAbonner": "S'abonner (RSS)",
-    "fluxRss": "Flux RSS des billets",
-    "lireAussiEn": "Read in English",
-    "enFrancais": "En français",
-    "nonTraduit": "Ce billet n'existe qu'en français.",
     "madeByTitre": "Made by",
     "madeByIntro": "Le badge à poser sur mes autres sites : choisir un thème, puis copier le code HTML, ou l'image SVG là où le HTML n'est pas accepté.",
     "apercu": "Aperçu",

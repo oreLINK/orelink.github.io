@@ -1,6 +1,7 @@
 ---
-// La page d'accueil : le profil posé sur le fond, puis les sections dans l'ordre de site.json, celles
-// que les réglages d'affichage montrent (site.json → affichage).
+// Le portfolio, en une seule page : le profil posé sur le fond, puis les sections dans l'ordre de
+// site.json, celles que les réglages d'affichage montrent (site.json → affichage). Les fiches des
+// projets s'ouvrent par-dessus (FicheProjet.astro).
 // Une seule page pour toutes les langues : la langue vient de l'adresse (/ ou /en/).
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
@@ -15,13 +16,15 @@ import Benevolat from '../components/sections/Benevolat.astro';
 import { asset } from '../lib/paths';
 import { reglages } from '../lib/reglages';
 import { langueDe } from '../lib/i18n';
+import { verifierProjets } from '../lib/projets';
 
 const { site, profil, t, affichage } = reglages(langueDe(Astro.url));
+await verifierProjets(); // même quand la section Projets est coupée
 
 const SECTIONS = { experience: Experience, projets: Projets, formation: Formation, certifications: Certifications, benevolat: Benevolat };
 const VISIBLE = {
   experience: affichage.experience,
-  projets: affichage.projetsALaUne,
+  projets: affichage.projets,
   formation: affichage.formation,
   certifications: affichage.certifications,
   benevolat: affichage.benevolat,
@@ -32,7 +35,7 @@ const l = profil.liens;
 const initiales = `${profil.prenom[0]}${profil.nom[0]}`.toUpperCase();
 ---
 
-<Base rubrique="profil">
+<Base profil>
   <!-- ── Profil ─────────────────────────────────────────────────────────────────────────────── -->
   <section class="intro reveal" aria-labelledby="nom">
     <div class:list={['photo', { glass: !profil.photo }]}>
