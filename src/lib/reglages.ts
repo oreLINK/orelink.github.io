@@ -1,10 +1,11 @@
-// Les fichiers de réglage du site (src/data/site.json et src/data/profil.json), vérifiés au build :
+// Les fichiers de réglage du site (src/data/site.json, profil.json, themes.json et projets.json), vérifiés au build :
 // un champ manquant ou mal écrit fait échouer `npm run build` avec un message qui le désigne.
 // Chaque langue a sa version : le français, avec la traduction de src/data/en/ posée dessus.
 import { z } from 'astro/zod';
 import siteJson from '../data/site.json';
 import profilJson from '../data/profil.json';
 import themesJson from '../data/themes.json';
+import projetsJson from '../data/projets.json';
 import { traduire, traductionDe, type Langue } from './i18n';
 
 const couleur = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Couleur attendue : #RRGGBB');
@@ -12,13 +13,8 @@ const texte = z.string().min(1);
 
 // Ce qui s'affiche, réglé à part pour `npm run dev` (local) et pour le site publié (deploye).
 const affichageSchema = z.object({
-  profil: z.object({ experience: z.boolean(), formation: z.boolean(), certifications: z.boolean(), benevolat: z.boolean() }),
-  projets: z.object({
-    aLaUne: z.boolean(), // section « Projets à la une » du profil
-    page: z.boolean(), // page Projets (/projets/), et les liens qui y mènent
-    fiches: z.union([z.boolean(), z.literal('auto')]), // fiches /projets/<slug>/ et les liens vers elles ; auto : comme `page`
-  }),
-  billets: z.boolean(), // rubrique, pages et flux RSS (le contenu reste vérifié au build)
+  // Sections du profil (projets : leurs fiches s'ouvrent par-dessus la page, sans page à part).
+  profil: z.object({ experience: z.boolean(), projets: z.boolean(), formation: z.boolean(), certifications: z.boolean(), benevolat: z.boolean() }),
   madeBy: z.boolean(), // page non répertoriée /madeby/ (le badge pour mes autres sites)
 });
 
@@ -34,7 +30,6 @@ const siteSchema = z.object({
     }),
   ),
   hauteurSectionRepliee: z.number().int().positive(), // en pixels : au-delà, la section se replie avec « Tout afficher »
-  projetsALaUne: z.number().int().positive(), // tuiles de la section Projets de l'accueil (les premières selon `ordre`)
   textes: z.object({
     meContacter: texte,
     aPropos: texte,
@@ -47,7 +42,12 @@ const siteSchema = z.object({
     expireeEn: texte,
     identifiant: texte,
     afficherCertification: texte,
-    voirLaFiche: texte,
+    voirLaFiche: texte, // tuile d'un projet : ouvre sa fiche par-dessus la page
+    fermer: texte, // bouton de fermeture de la fiche d'un projet
+    projetNonTraduit: texte, // bandeau de la fiche d'un projet sans en.md, sur la page anglaise
+    filtrerProjets: texte, // nom de la barre de filtres de la section Projets
+    retirerFiltre: texte, // « Retirer le filtre : Professionnel » (pastille choisie, avec ×)
+    cadres: z.object({ experience: texte, formation: texte, perso: texte }), // filtres de niveau 1
     ficheProjet: texte,
     voirLeProjet: texte,
     codeSource: texte,
@@ -66,33 +66,7 @@ const siteSchema = z.object({
     chez: texte, // « Data Engineer chez Betclic Group »
     competences: texte,
     liensExternes: texte,
-    retourAuxProjets: texte, // bas de la fiche d'un projet
-    retourAuxBillets: texte, // bas d'un billet
     changerDeLangue: texte,
-    navigation: texte,
-    navProfil: texte,
-    navProjets: texte,
-    navBillets: texte,
-    filAriane: texte,
-    projetsTitre: texte,
-    projetsIntro: texte,
-    groupesProjets: z.object({ 'en-ligne': texte, 'en-cours': texte, archive: texte }), // titres des groupes de la page Projets
-    tousLesProjets: texte,
-    billetsTitre: texte,
-    billetsIntro: texte,
-    billet: texte, // « 1 billet », « 3 billets »
-    billetsPluriel: texte,
-    derniersBillets: texte,
-    tousLesBillets: texte,
-    billetsSurCeProjet: texte,
-    projetLie: texte,
-    minDeLecture: texte, // « 7 min de lecture »
-    misAJourLe: texte,
-    sAbonner: texte,
-    fluxRss: texte,
-    lireAussiEn: texte, // lien vers le même billet dans l'autre langue, écrit dans cette autre langue
-    enFrancais: texte, // billet non traduit, dans la liste anglaise
-    nonTraduit: texte, // bandeau d'un billet non traduit, sur sa page anglaise
     madeByTitre: texte, // titre de la page /madeby/
     madeByIntro: texte,
     apercu: texte,
@@ -170,17 +144,27 @@ export const themes = verifier(themesSchema, themesJson, 'src/data/themes.json')
   }
 }
 
+// Réglages de chaque projet (src/data/projets.json), repérés par l'id du projet : le nom de son
+// dossier dans src/content/projets/. Chaque projet doit y figurer, une seule fois (src/lib/projets.ts).
+// `affichage` : montré ou non avec `npm run dev` (local) et sur le site publié (deploye) ; un projet
+// non montré n'arrive jamais dans la page générée.
+const projetsSchema = z.array(
+  z.object({ id: z.string(), affichage: z.object({ local: z.boolean(), deploye: z.boolean() }) }).strict(),
+);
+export const reglagesProjets = verifier(projetsSchema, projetsJson, 'src/data/projets.json');
+{
+  const ids = reglagesProjets.map((p) => p.id);
+  const doublon = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (doublon) throw new Error(`Réglage invalide dans src/data/projets.json : l'id « ${doublon} » est utilisé deux fois`);
+}
+
+/** Le projet est-il montré en ce moment (local avec `npm run dev`, deploye sinon) ? */
+export const projetAffiche = (p: (typeof reglagesProjets)[number]) => (import.meta.env.DEV ? p.affichage.local : p.affichage.deploye);
+
 /** Les réglages d'affichage du moment (local avec `npm run dev`, deploye sinon), à plat. */
 function affichageDu(site: z.infer<typeof siteSchema>) {
   const a = import.meta.env.DEV ? site.affichage.local : site.affichage.deploye;
-  return {
-    ...a.profil,
-    projetsALaUne: a.projets.aLaUne,
-    pageProjets: a.projets.page,
-    fichesProjets: a.projets.fiches === 'auto' ? a.projets.page : a.projets.fiches,
-    billets: a.billets,
-    madeBy: a.madeBy,
-  };
+  return { ...a.profil, madeBy: a.madeBy };
 }
 
 function charger(langue: Langue) {

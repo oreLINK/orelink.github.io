@@ -1,12 +1,14 @@
 ---
-// Projets à la une : les premières tuiles selon `ordre` (projetsALaUne dans site.json), et un lien
-// vers la page Projets qui les montre tous, si elle est affichée.
-import { getCollection } from 'astro:content';
+// Projets : tous les projets, en grille de deux tuiles par ligne (une sur téléphone), triés selon
+// `ordre` puis du plus récent au plus ancien, repliés comme les autres sections, avec des filtres
+// par cadre (FiltresProjets.astro ; chaque tuile porte le sien). Chaque tuile ouvre la fiche du
+// projet par-dessus la page ; les fiches sont rangées après la liste, hors du repli.
 import SectionHead from '../SectionHead.astro';
+import Repli from '../Repli.astro';
 import ProjetCard from '../ProjetCard.astro';
-import { trierProjets } from '../../lib/projets';
-import { url } from '../../lib/paths';
-import { reglages } from '../../lib/reglages';
+import FicheProjet from '../FicheProjet.astro';
+import FiltresProjets from '../FiltresProjets.astro';
+import { cadreDe, filtresProjets, projets as projetsDans } from '../../lib/projets';
 import { langueDe } from '../../lib/i18n';
 
 interface Props {
@@ -14,26 +16,25 @@ interface Props {
 }
 const { titre } = Astro.props;
 const langue = langueDe(Astro.url);
-const { site, t, affichage } = reglages(langue);
-const tous = trierProjets(await getCollection('projets'));
-const projets = tous.slice(0, site.projetsALaUne);
+const projets = await projetsDans(langue);
+const filtres = await filtresProjets(projets, langue);
 ---
 
 {
   projets.length > 0 && (
     <section class="section" id="projets" aria-labelledby="titre-projets">
-      <SectionHead
-        id="projets"
-        titre={titre}
-        lien={affichage.pageProjets ? { href: url('projets/', langue), label: `${t.tousLesProjets} (${tous.length})` } : undefined}
-      />
-      <ul class="tiles is-grid">
-        {projets.map((p) => (
-          <li class="reveal">
-            <ProjetCard projet={p} />
-          </li>
-        ))}
-      </ul>
+      <SectionHead id="projets" titre={titre} nombre={projets.length} />
+      <FiltresProjets filtres={filtres} />
+      <Repli nombre={projets.length}>
+        <ul class="tiles projects">
+          {projets.map((p) => (
+            <li class="reveal" data-cadre={cadreDe(p).cadre} data-lieu={cadreDe(p).lieu}>
+              <ProjetCard projet={p} />
+            </li>
+          ))}
+        </ul>
+      </Repli>
+      {projets.map((p) => <FicheProjet projet={p} />)}
     </section>
   )
 }

@@ -1,10 +1,11 @@
 // Fiches projet : chaque partie (un intertitre ## et ce qui le suit) devient sa propre tuile de
-// verre. Les parties « Avant », « Pendant » et « Après » forment une frise : un jalon par tuile,
+// verre. Les parties « Avant », « Pendant » et « Après » (« Before », « During », « After » en
+// anglais) forment une frise : un jalon par tuile,
 // reliés par un trait (global.css, .step). Plugin rehype branché dans astro.config.mjs ; il ne
-// touche qu'au Markdown de src/content/projets/, les billets gardent un seul bloc de texte.
+// touche qu'au Markdown de src/content/projets/.
 import type { Element, ElementContent, Root } from 'hast';
 
-const ETAPES = ['Avant', 'Pendant', 'Après'];
+const ETAPES = ['Avant', 'Pendant', 'Après', 'Before', 'During', 'After'];
 
 const element = (tagName: string, className: string[], children: ElementContent[] = []): Element => ({
   type: 'element',
@@ -25,7 +26,7 @@ export function tuilesParQuestion() {
       const titre = noeud.type === 'element' && noeud.tagName === 'h2';
       if (titre || tuiles.length === 0) {
         if (!titre && noeud.type === 'text' && !noeud.value.trim()) continue; // retours à la ligne en tête
-        tuiles.push(element('section', ['prose', 'glass', 'reveal']));
+        tuiles.push(element('section', ['prose', 'glass']));
       }
       tuiles.at(-1)!.children.push(noeud);
     }

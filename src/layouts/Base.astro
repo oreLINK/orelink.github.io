@@ -14,32 +14,22 @@ import NouvelAn from '../components/habillages/NouvelAn.astro';
 import FeteMusique from '../components/habillages/FeteMusique.astro';
 import { url, asset } from '../lib/paths';
 import { reglages, themes } from '../lib/reglages';
-import { billets } from '../lib/billets';
 import { LANGUES, cheminSansLangue, langueDe, type Langue } from '../lib/i18n';
 
 interface Props {
   title?: string;
   description?: string;
-  /** Rubrique de la page, marquée dans la navigation du haut. */
-  rubrique?: 'profil' | 'projets' | 'billets';
+  /** Page du profil : le grand logo du profil tient lieu de logo du haut. */
+  profil?: boolean;
   /** Page non répertoriée : les moteurs de recherche ne l'indexent pas. */
   noindex?: boolean;
 }
 const langue = langueDe(Astro.url);
-const { site, profil, t, affichage } = reglages(langue);
-const { title = site.meta.titre, description = site.meta.description, rubrique, noindex = false } = Astro.props;
-// Navigation entre les rubriques affichées (site.json → affichage) ; « Billets » seulement s'il y en a
-// de publiés. Avec une seule rubrique, pas de navigation.
-const avecBillets = (await billets(langue)).length > 0;
-const rubriques = [
-  { id: 'profil', label: t.navProfil, href: url('', langue) },
-  ...(affichage.pageProjets ? [{ id: 'projets', label: t.navProjets, href: url('projets/', langue) }] : []),
-  ...(avecBillets ? [{ id: 'billets', label: t.navBillets, href: url('articles/', langue) }] : []),
-];
-const flux = url('articles/rss.xml', langue);
+const { site, profil, t } = reglages(langue);
+const { title = site.meta.titre, description = site.meta.description, profil: surProfil = false, noindex = false } = Astro.props;
 // Sur le profil, le grand logo tient lieu de logo du haut : d'une page à l'autre, l'un se change en
 // l'autre (view-transition-name « logo », global.css).
-const logoEnHaut = !(rubrique === 'profil' && profil.pseudo);
+const logoEnHaut = !(surProfil && profil.pseudo);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // La même page dans chaque langue (sélecteur de langue et liens hreflang).
 const chemin = cheminSansLangue(Astro.url);
@@ -75,7 +65,6 @@ const accents = `--accent-light: ${site.couleurs.accentClair}; --accent-dark: ${
     <link rel="icon" href={url('icons/favicon.svg')} type="image/svg+xml" />
     <link rel="icon" href={url('icons/favicon-32.png')} sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href={url('icons/apple-touch-icon.png')} />
-    {avecBillets && <link rel="alternate" type="application/rss+xml" title={`${t.billetsTitre} · ${profil.prenom} ${profil.nom}`} href={flux} />}
 
     {/* Avant le premier rendu : thème choisi pendant la visite, pour éviter un flash de la mauvaise
         couleur. Sans choix, le thème est celui du système (voir ui.ts). Arrivée par une transition
@@ -136,13 +125,6 @@ const accents = `--accent-light: ${site.couleurs.accentClair}; --accent-dark: ${
     <div class="page">
       <header class="topbar">
         {logoEnHaut && <a class="brand-link" href={url('', langue)} aria-label={`${site.logo.avant}${site.logo.separateur}${site.logo.apres}, ${t.retourAccueil}`}><Brand /></a>}
-        {
-          rubriques.length > 1 && (
-            <nav class="mainnav glass" aria-label={t.navigation}>
-              {rubriques.map((r) => <a href={r.href} aria-current={r.id === rubrique ? 'page' : undefined}>{r.label}</a>)}
-            </nav>
-          )
-        }
         <div class="topbar-end">
           <button class="icon-btn glass lang-switch" type="button" popovertarget="menu-langue" aria-label={t.changerDeLangue} title={t.changerDeLangue}>
             <Drapeau code={LANGUES[langue].drapeau} />
@@ -174,7 +156,6 @@ const accents = `--accent-light: ${site.couleurs.accentClair}; --accent-dark: ${
         <nav class="footer-links" aria-label={t.liensExternes}>
           {profil.liens.linkedin && <a class="icon-btn glass" href={profil.liens.linkedin} rel="me" aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" /></a>}
           {profil.liens.github && <a class="icon-btn glass" href={profil.liens.github} rel="me" aria-label="GitHub" title="GitHub"><Icon name="github" /></a>}
-          {avecBillets && <a class="icon-btn glass" href={flux} aria-label={t.fluxRss} title={t.fluxRss}><Icon name="rss" /></a>}
           {site.piedDePage.lienCodeDuSite && <a class="icon-btn glass" href={site.piedDePage.lienCodeDuSite} aria-label={t.codeDuSite} title={t.codeDuSite}><Icon name="code" /></a>}
         </nav>
       </footer>

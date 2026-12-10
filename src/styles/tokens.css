@@ -35,6 +35,10 @@
   --glass-shadow: 0 1px 2px rgb(17 19 24 / 0.04), 0 10px 30px -12px rgb(17 19 24 / 0.14);
   --glass-shadow-hover: 0 2px 4px rgb(17 19 24 / 0.05), 0 18px 40px -14px rgb(17 19 24 / 0.2);
   --glass-hover: rgb(17 19 24 / 0.04);
+  /* Fiche d'un projet : un voile léger sur la page, puis le panneau, un verre plus épais. */
+  --scrim: rgb(17 19 24 / 0.16);
+  --sheet: rgb(255 255 255 / 0.66);
+  --sheet-blur: blur(36px) saturate(180%);
   --glass-blur: blur(20px) saturate(160%);
 
   /* Formes et typographie */
@@ -80,6 +84,8 @@
     --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
     --glass-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.35), 0 20px 44px -14px rgb(0 0 0 / 0.7);
     --glass-hover: rgb(255 255 255 / 0.06);
+    --scrim: rgb(0 0 0 / 0.42);
+    --sheet: rgb(22 25 31 / 0.7);
   }
 }
 
@@ -108,4 +114,6 @@
   --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
   --glass-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.35), 0 20px 44px -14px rgb(0 0 0 / 0.7);
   --glass-hover: rgb(255 255 255 / 0.06);
+  --scrim: rgb(0 0 0 / 0.42);
+  --sheet: rgb(22 25 31 / 0.7);
 }

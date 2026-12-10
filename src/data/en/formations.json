@@ -16,6 +16,8 @@
   {
     "id": "dut-info",
     "diplome": "DUT (two-year technical degree)",
+    "domaine": "Computer Science",
+    "nomCourt": "DUT Computer Science",
     "note": "Grade: Graduated",
     "activites": "Student union (L'ABEII): Treasurer (1 year)",
     "description": "The DUT in Computer Science trains general-purpose computer scientists through solid theoretical and practical training."
@@ -23,6 +25,7 @@
   {
     "id": "licence-maths",
     "diplome": "Bachelor's degree",
+    "domaine": "Mathematics",
     "note": "Grade: First year completed.",
     "description": "The bachelor's degree in mathematics gives students solid knowledge of mathematics, covering the basics of algebra, geometry, analysis and probability."
   },
