@@ -13,7 +13,7 @@ const { projet } = Astro.props;
 const p = projet.data;
 const { t } = reglages(langueDe(Astro.url));
 const statut = statuts(t)[p.statut];
-const fiche = `projet-${projet.id}`;
+const fiche = projet.id;
 const lang = projet.traduit ? undefined : 'fr'; // projet non traduit, sur la page anglaise
 ---
 

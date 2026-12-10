@@ -1,6 +1,6 @@
 ---
 // Fiche d'un projet, par-dessus la page : un <dialog> qui naît de la tuile cliquée et défile seul
-// (ouverture, fermeture, adresse /#projet-<slug> : ui.ts). Sans JavaScript, le lien de la tuile y mène
+// (ouverture, fermeture, adresse /#projet-<n> : ui.ts). Sans JavaScript, le lien de la tuile y mène
 // quand même (:target, global.css). Le contenu est le corps de src/content/projets/<slug>/fr.md, ou
 // de en.md sur la page anglaise ; sans en.md, la fiche reste en français, avec un bandeau.
 import { render } from 'astro:content';
@@ -21,7 +21,7 @@ const p = projet.data;
 const statut = statuts(t)[p.statut];
 const { Content } = await render(projet.texte); // une tuile par question (src/lib/tuiles.ts)
 const lang = projet.traduit ? undefined : 'fr'; // projet non traduit, sur la page anglaise
-const id = `projet-${projet.id}`;
+const id = projet.id; // projet-3 : l'adresse de la fiche est /#projet-3
 ---
 
 <dialog class="sheet" id={id} aria-labelledby={`titre-${id}`} data-sheet>

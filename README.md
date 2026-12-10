@@ -25,7 +25,7 @@ in CV form, with every project opening its overview on top of the page.
   date, an invalid color or a broken translation blocks deployment with a precise error.
 - **Projects**: one Markdown file per project; clicking its tile grows the overview over the
   page, with links to the live project and its source code. Each overview has its own
-  address (`/#projet-<name>`), and the Back button closes it.
+  address (`/#projet-3`), and the Back button closes it.
 - **Bilingual**: French at `/`, English at `/en/`, on the same page. Translation files hold
   only the text; everything else comes from the French source.
 - **Light and dark**: follows the device setting, with a toggle to switch.
@@ -71,39 +71,61 @@ Everything on the page comes from these files; the code never needs to change.
 | File | Content |
 |---|---|
 | `src/data/profil.json` | Name, photo, job, location, spoken languages, email, links, "About" |
-| `src/data/site.json` | Title and description, accent color, **section order and titles**, every UI label |
+| `src/data/param.json` | **Every setting**: what is shown (sections and each of their entries), accent color, collapse height, themes |
+| `src/data/site.json` | Values only: title and description, logo, **section order and titles**, every UI label |
 | `src/data/experiences.json` | Experience: one company, one or more positions |
 | `src/data/formations.json` | Education |
 | `src/data/certifications.json` | Certifications |
 | `src/data/benevolat.json` | Volunteering |
-| `src/content/projets/<name>/` | Projects: one folder per project, `fr.md`, optional `en.md` |
-| `src/data/projets.json` | Project settings, by `id` (the folder name): shown locally and/or on the live site |
+| `src/content/projets/projet-<n>/` | Projects: one folder per project, `fr.md`, optional `en.md` |
 | `src/data/en/*.json` | English translation (text only) |
-| `src/data/themes.json` | Seasonal and holiday skins, see [THEMES.md](THEMES.md) |
 
-To add an entry, add an object with a unique `id` to the relevant array. Display order is
-computed automatically, from most recent to oldest.
+To add an entry, add an object to the relevant array, with the next free number as its `id`
+(`experience-6`, `certification-9`…), and the same `id` in `param.json`. Display order is computed
+automatically, from most recent to oldest.
+
+**Ids** are `<prefix>-<number>`: `experience-`, `projet-` (the folder name), `formation-`,
+`certification-`, `benevolat-`. They say nothing about the entry, so an unreleased project can't be
+guessed from the settings or from its address. Numbers follow creation order (oldest is 1) and never
+change; a malformed id fails the build.
 
 <details>
-<summary><strong><code>site.json</code> settings</strong></summary>
+<summary><strong><code>param.json</code>: every setting</strong></summary>
 
-- `affichage`: what is shown, set separately for `local` (`npm run dev`) and `deploye`
-  (`npm run build`, i.e. the live site and `npm run preview`). Each block has the same keys:
+The only place to show or hide something. `local` applies to `npm run dev`, `deploye` to
+`npm run build` (the live site and `npm run preview`). Whatever is not shown is left out of the
+generated pages entirely, in both languages, e.g. to preview a project locally before publishing it.
 
-  ```json
-  "profil": { "experience": true, "projets": true, "formation": true, "certifications": true, "benevolat": true },
-  "madeBy": true
-  ```
+```json
+"sections": {
+  "projets": {
+    "local": true, "deploye": true,
+    "elements": [
+      { "id": "projet-1", "local": true, "deploye": true },
+      { "id": "projet-2", "local": true, "deploye": false }
+    ]
+  }
+}
+```
 
-  - `profil`: the sections of the page (`projets`: the Projects section and its overviews).
-  - Which projects are shown is set per project in `src/data/projets.json` (see below).
-  - `madeBy`: the unlisted `/madeby/` page (see below).
-- `sections`: array order is page order; `titre` changes a section's heading. An empty
-  section disappears on its own.
+- `sections`: one block per section (`experience`, `projets`, `formation`, `certifications`,
+  `benevolat`): the section itself, then each of its entries by `id`. Every entry of the content
+  must be listed, once; an entry missing from the file, or an `id` with no entry, fails the build,
+  even while its section is off.
+- `madeBy`: the unlisted `/madeby/` page (see below).
 - `hauteurSectionRepliee`: above this height (in pixels), a section collapses behind a
   "Show all" button.
 - `couleurs.accentClair` / `couleurs.accentSombre`: button and link color in light and dark
   themes (`#RRGGBB`), used when no skin is active.
+- `themes`: seasonal and holiday skins, see [THEMES.md](THEMES.md).
+
+</details>
+
+<details>
+<summary><strong><code>site.json</code> values</strong></summary>
+
+- `sections`: array order is page order; `titre` changes a section's heading. An empty
+  section disappears on its own.
 - `textes`: every label on the site ("Contact me", "See more"…).
 
 </details>
@@ -134,29 +156,20 @@ ongoing position or commitment, use `"fin": null`: the page shows "Present" and 
 **Logos**: optional `logo` field, a path inside `public/` (e.g. `"logos/acme.png"`) or a URL.
 Square images work best (400 × 400). Without a logo, initials are shown.
 
-**Projects**: a `src/content/projets/<name>/fr.md` file creates a tile in the Projects section
+**Projects**: a `src/content/projets/projet-<n>/fr.md` file creates a tile in the Projects section
 (two per row, one on phones, collapsed behind "Show all" like the other sections) **and** its
-overview, which opens on top of the page when the tile is clicked (address `/#projet-<name>`).
+overview, which opens on top of the page when the tile is clicked (address `/#projet-<n>`).
 The "View project" and "Source code" buttons appear only when `lien` and `depot` are set:
 leave `depot` out for a private repository.
 
-**Project settings** (`src/data/projets.json`): one entry per project, by `id` (its folder
-name), listing every project:
-
-```json
-{ "id": "poudreuse", "affichage": { "local": true, "deploye": false } }
-```
-
-`affichage.local` applies to `npm run dev`, `affichage.deploye` to the live site. A project that
-is not shown is left out of the generated pages entirely (no tile, no overview, no filter, in
-either language), e.g. to preview it locally before publishing it. A project folder missing from
-the file, or an `id` with no folder, fails the build, even while the Projects section is off.
+Which projects are shown is set in `param.json` → `sections.projets.elements` (see above): a
+hidden project has no tile, no overview and no filter.
 
 **Project filters**: two levels above the tiles. Level 1 is the setting of the project:
 *Professionnel*, *Académique* or *Personnel*. Level 2 is the company or the degree, taken from
 `experiences.json` and `formations.json` (same names, logos, translations and order as the CV).
-A project gets its setting from one header field: `experience: thelio` (an `id` of
-`experiences.json`), `formation: master-miage` (an `id` of `formations.json`), or neither for a
+A project gets its setting from one header field: `experience: experience-4` (an `id` of
+`experiences.json`), `formation: formation-5` (an `id` of `formations.json`), or neither for a
 personal project. An unknown `id` fails the build. Only choices that have projects are offered, a
 level appears only with at least two choices, and the whole bar stays hidden while every project
 has the same setting. Long names get a short version for the chips with an optional `nomCourt`
@@ -174,7 +187,7 @@ depot: https://github.com/…   # source code (optional)
 stack: [HTML, CSS]
 ordre: 1                      # optional: forces the order (lowest first)
 couleur: "#E8962E"            # optional: badge color
-experience: thelio            # optional: professional project (or formation: master-miage)
+experience: experience-4      # optional: professional project (or formation: formation-5)
 ---
 
 ## Quelle était la situation au départ ?

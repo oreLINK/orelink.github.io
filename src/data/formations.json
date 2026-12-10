@@ -1,6 +1,6 @@
 [
   {
-    "id": "master-miage",
+    "id": "formation-5",
     "etablissement": "Université de Bordeaux",
     "logo": "logos/universitedebordeaux.png",
     "diplome": "Master",
@@ -14,7 +14,7 @@
     "competences": []
   },
   {
-    "id": "licence-miage",
+    "id": "formation-4",
     "etablissement": "Université de Bordeaux",
     "logo": "logos/universitedebordeaux.png",
     "diplome": "Licence 3 parcours MIAGE",
@@ -27,7 +27,7 @@
     "competences": []
   },
   {
-    "id": "dut-info",
+    "id": "formation-3",
     "etablissement": "Université de Bordeaux",
     "logo": "logos/universitedebordeaux.png",
     "diplome": "DUT",
@@ -41,7 +41,7 @@
     "competences": []
   },
   {
-    "id": "licence-maths",
+    "id": "formation-2",
     "etablissement": "Université de Pau et des Pays de l'Adour",
     "logo": "logos/universitepau.png",
     "diplome": "Licence",
@@ -53,7 +53,7 @@
     "competences": []
   },
   {
-    "id": "bac-s",
+    "id": "formation-1",
     "etablissement": "Lycée René Cassin",
     "logo": "logos/lyceerenecassin.png",
     "diplome": "Baccalauréat",

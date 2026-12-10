@@ -8,12 +8,13 @@ fonctionnement du site pour son propriétaire est dans [README.md](README.md) ; 
 
 Portfolio personnel statique (Astro 5, TypeScript strict), en français (`/`, par défaut) et
 en anglais (`/en/`), sur une seule page : le **profil**, façon CV, dont la section **Projets**
-ouvre la fiche de chaque projet par-dessus la page (`<dialog>`, adresse `/#projet-<slug>`). Ce
-qui s'affiche se règle dans `site.json → affichage`, à part pour `npm run dev` (`local`) et pour
-le site publié (`deploye`) ; lire `reglages(langue).affichage`. Chaque projet a ses réglages dans
-`src/data/projets.json` (par `id`, le nom de son dossier ; tous les projets y figurent) :
-`projets(langue)` écarte ceux qui ne sont pas montrés, ils n'arrivent jamais dans la page générée.
-`verifierProjets()` contrôle tous les projets à chaque build, même section coupée. Aucun framework client, aucune
+ouvre la fiche de chaque projet par-dessus la page (`<dialog>`, adresse `/#projet-<n>`). Tous les
+paramètres réglables sont dans `src/data/param.json`, seul endroit où montrer ou cacher une section
+ou un de ses éléments (par `id`), à part pour `npm run dev` (`local`) et pour le site publié
+(`deploye`) : lire `affichage` et `elementAffiche()` (`src/lib/reglages.ts`). `liste()` et
+`projets()` écartent ce qui n'est pas montré : rien de caché n'arrive dans la page générée.
+`verifierParametres()` et `verifierProjets()` contrôlent tout le contenu à chaque build, même
+section coupée. `site.json` et `profil.json` ne portent que des valeurs (textes, liens). Aucun framework client, aucune
 dépendance d'exécution : du HTML/CSS généré au build, plus un seul script navigateur
 (`src/scripts/ui.ts`). Déployé sur GitHub Pages.
 
@@ -35,11 +36,12 @@ ordinateur **et** à ~390 px de large (pas de défilement horizontal).
 
 | Chemin | Rôle |
 |---|---|
-| `src/data/*.json` | Tout le contenu et les réglages (profil, expériences, formations, certifications, bénévolat, textes, thèmes, réglages des projets). Source de vérité, en français. |
+| `src/data/*.json` | Le contenu (profil, expériences, formations, certifications, bénévolat, textes du site). Source de vérité, en français. |
+| `src/data/param.json` | Tous les paramètres : ce qui s'affiche (sections et éléments, par `id`), couleur d'accent, hauteur des replis, thèmes. |
 | `src/data/en/*.json` | Traduction anglaise : **uniquement les champs à traduire** (voir « Langues »). |
-| `src/content/projets/<nom>/` | Un projet par dossier : `fr.md` (en-tête complet : tuile ; corps : fiche), `en.md` (traduction, facultatif). |
+| `src/content/projets/projet-<n>/` | Un projet par dossier : `fr.md` (en-tête complet : tuile ; corps : fiche), `en.md` (traduction, facultatif). |
 | `src/content.config.ts` | Schémas des listes de `src/data/` et des projets. |
-| `src/lib/reglages.ts` | Schémas de `site.json`, `profil.json`, `themes.json` ; `reglages(langue)` → `{ site, profil, t }`. |
+| `src/lib/reglages.ts` | Schémas de `site.json`, `profil.json`, `param.json` ; `reglages(langue)` → `{ site, profil, t }` ; `parametres`, `affichage`, `elementAffiche()`. |
 | `src/lib/i18n.ts` | Langues, `langueDe(Astro.url)`, pose des traductions sur le français. |
 | `src/lib/contenu.ts` | `liste(nom, langue)` : une liste de `src/data/` traduite. |
 | `src/lib/dates.ts` | Dates « AAAA-MM », périodes et durées, en fr et en en. |
@@ -74,7 +76,7 @@ ordinateur **et** à ~390 px de large (pas de défilement horizontal).
   vers le site lui-même. Toute adresse en `https://…` est traitée comme externe et s'ouvre
   dans un nouvel onglet (`ui.ts`).
 - **Couleurs** : uniquement via les jetons de `tokens.css` (`var(--ink)`, `var(--accent)`…),
-  avec leur version sombre. L'accent vient de `site.json → couleurs`.
+  avec leur version sombre. L'accent vient de `param.json → couleurs`.
 - **Mouvement** : toute animation dans `@media (prefers-reduced-motion: no-preference)`, ou
   désactivée quand `still` est vrai dans `ui.ts`.
 - **Sans JavaScript, tout reste lisible** : les états repliés/masqués ne s'appliquent que sous
@@ -86,8 +88,12 @@ ordinateur **et** à ~390 px de large (pas de défilement horizontal).
 
 ## Données et langues
 
-- Ajouter une entrée : un objet avec un `id` unique dans le JSON concerné ; l'ordre
-  d'affichage se calcule (du plus récent au plus ancien).
+- Ajouter une entrée : un objet dans le JSON concerné (ou un dossier `src/content/projets/projet-<n>/`),
+  avec pour `id` le numéro suivant de sa section, **et** sa ligne dans `param.json → sections`.
+  Les id ont la forme `<préfixe>-<numéro>` (`experience-`, `projet-`, `formation-`,
+  `certification-`, `benevolat-`) : ils ne disent rien de l'entrée, pour qu'un projet pas encore
+  publié ne se devine pas. Un numéro ne change jamais. L'ordre d'affichage se calcule (du plus
+  récent au plus ancien).
 - La traduction (`src/data/en/<fichier>.json`) ne contient que les textes : les entrées sont
   retrouvées par `id`, les listes sans `id` (postes d'une entreprise, langues du profil) par
   position, les listes de textes (compétences) sont remplacées en entier. Un champ absent
@@ -104,7 +110,7 @@ Deux axes indépendants, détaillés dans [THEMES.md](THEMES.md) :
 
 - **Apparence** clair/sombre : système par défaut, choix au bouton gardé pour la visite
   (`sessionStorage`).
-- **Habillage** (`src/data/themes.json`) : choisi dans le navigateur selon la date du
+- **Habillage** (`src/data/param.json → themes`) : choisi dans le navigateur selon la date du
   visiteur, par priorité **spéciaux > récurrents > saisons** (une saison est toujours active).
   Chaque habillage a une version jour (clair) et nuit (sombre), à concevoir séparément.
   Prévisualisation : `?theme=<id>` ou `?theme=aucun`.

@@ -317,7 +317,7 @@ if (madeBy && donneesBadge) {
 
 // ---------- Fiches des projets, par-dessus la page ----------
 // Un clic sur une tuile fait grandir la fiche (<dialog>) depuis la tuile jusqu'à couvrir la page ; elle
-// y rentre en se refermant (bouton, Échap ou clic sur le voile). L'adresse suit (/#projet-<slug>) :
+// y rentre en se refermant (bouton, Échap ou clic sur le voile). L'adresse suit (/#projet-<n>) :
 // le bouton Retour referme la fiche, et un lien vers une fiche l'ouvre dès l'arrivée.
 
 const sheets = [...document.querySelectorAll<HTMLDialogElement>('[data-sheet]')];

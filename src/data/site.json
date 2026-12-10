@@ -10,22 +10,6 @@
     "apres": "link"
   },
 
-  "couleurs": {
-    "accentClair": "#2F54D4",
-    "accentSombre": "#9DB1FF"
-  },
-
-  "affichage": {
-    "local": {
-      "profil": { "experience": true, "projets": true, "formation": true, "certifications": true, "benevolat": true },
-      "madeBy": true
-    },
-    "deploye": {
-      "profil": { "experience": true, "projets": false, "formation": true, "certifications": true, "benevolat": true },
-      "madeBy": true
-    }
-  },
-
   "sections": [
     { "id": "experience", "titre": "Expérience" },
     { "id": "projets", "titre": "Projets" },
@@ -33,8 +17,6 @@
     { "id": "certifications", "titre": "Certifications" },
     { "id": "benevolat", "titre": "Bénévolat" }
   ],
-
-  "hauteurSectionRepliee": 500,
 
   "textes": {
     "meContacter": "Me contacter",

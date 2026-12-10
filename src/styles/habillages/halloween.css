@@ -1,5 +1,5 @@
 /* Habillage Halloween (voir THEMES.md). Actif quand <html data-habillage="halloween">.
-   L'accent citrouille vient de src/data/themes.json (posé par Base.astro) ; ici, le fond se
+   L'accent citrouille vient de src/data/param.json → themes (posé par Base.astro) ; ici, le fond se
    réchauffe (halos orange et violet) et le décor apparaît, assez discret pour rester sobre :
    - le jour (apparence claire) : toile d'araignée et son araignée, feuilles d'automne qui tombent ;
    - la nuit (apparence sombre) : lune, étoiles, chauves-souris. */

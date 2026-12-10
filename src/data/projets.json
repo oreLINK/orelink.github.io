@@ -1,9 +1,0 @@
-[
-  { "id": "terminus", "affichage": { "local": true, "deploye": false } },
-  { "id": "bluebird", "affichage": { "local": true, "deploye": false } },
-  { "id": "poudreuse", "affichage": { "local": true, "deploye": false } },
-  { "id": "pottoka", "affichage": { "local": true, "deploye": false } },
-  { "id": "morseau", "affichage": { "local": true, "deploye": false } },
-  { "id": "frais-reels", "affichage": { "local": true, "deploye": false } },
-  { "id": "pixel-art-lumineux", "affichage": { "local": true, "deploye": true } }
-]

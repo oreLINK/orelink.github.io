@@ -1,7 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { ordre, plusRecentsDabord } from './dates';
 import { liste } from './contenu';
-import { projetAffiche, reglages, reglagesProjets } from './reglages';
+import { elementAffiche, reglages } from './reglages';
 import type { Langue } from './i18n';
 
 type Textes = ReturnType<typeof reglages>['t'];
@@ -18,20 +18,15 @@ export interface Projet {
 
 /**
  * Vérifie tous les projets, affichés ou non, même quand la section est coupée (appelée par la page
- * d'accueil à chaque build). Font échouer le build : un en.md sans fr.md à côté, un projet absent de
- * src/data/projets.json, un id de projets.json sans dossier, une `experience` ou une `formation`
- * inconnue.
+ * d'accueil à chaque build, comme verifierParametres de contenu.ts pour leurs id). Font échouer le
+ * build : un en.md sans fr.md à côté, une `experience` ou une `formation` inconnue.
  */
 export async function verifierProjets() {
   const fr = await getCollection('projets');
   const en = await getCollection('projetsEn');
   const orphelin = en.find((e) => !fr.some((f) => f.id === e.id));
   if (orphelin) throw new Error(`src/content/projets/${orphelin.id}/en.md n'a pas de fr.md à côté`);
-  const sansReglage = fr.find((p) => !reglagesProjets.some((r) => r.id === p.id));
-  if (sansReglage) throw new Error(`Le projet « ${sansReglage.id} » manque dans src/data/projets.json : ajoute { "id": "${sansReglage.id}", "affichage": { "local": true, "deploye": true } }`);
-  const inconnu = reglagesProjets.find((r) => !fr.some((p) => p.id === r.id));
-  if (inconnu) throw new Error(`Réglage invalide dans src/data/projets.json : « ${inconnu.id} » n'est pas un dossier de src/content/projets/`);
-  const ids = { experience: (await getCollection('experiences')).map((e) => e.id), formation: (await getCollection('formations')).map((f) => f.id), perso: [] };
+  const ids = { experience: (await getCollection('experiences')).map((e) => e.id), formation: (await getCollection('formations')).map((f) => f.id), perso: [] as string[] };
   for (const p of fr) {
     const { cadre, lieu } = cadreDe(p);
     if (lieu && !ids[cadre].includes(lieu)) throw new Error(`Projet src/content/projets/${p.id}/fr.md : ${cadre} « ${lieu} » n'existe pas dans src/data/${cadre}s.json`);
@@ -39,16 +34,15 @@ export async function verifierProjets() {
 }
 
 /**
- * Les projets à afficher dans une langue, triés ; ceux que src/data/projets.json ne montre pas n'en
+ * Les projets à afficher dans une langue, triés ; ceux que src/data/param.json ne montre pas n'en
  * font pas partie, et n'arrivent donc jamais dans la page générée.
  */
 export async function projets(langue: Langue): Promise<Projet[]> {
   await verifierProjets();
   const fr = await getCollection('projets');
   const en = await getCollection('projetsEn');
-  const affiches = reglagesProjets.filter(projetAffiche).map((r) => r.id);
   return trierProjets(
-    fr.filter((p) => affiches.includes(p.id)).map((p) => {
+    fr.filter((p) => elementAffiche('projets', p.id)).map((p) => {
       const trad = langue === 'en' ? en.find((e) => e.id === p.id) : undefined;
       const textes = Object.fromEntries(Object.entries(trad?.data ?? {}).filter(([, v]) => v !== undefined));
       return { id: p.id, data: { ...p.data, ...textes }, texte: trad ?? p, traduit: langue === 'fr' || !!trad };
@@ -56,7 +50,7 @@ export async function projets(langue: Langue): Promise<Projet[]> {
   );
 }
 
-// L'état d'un projet se lit par un mot (réglable dans site.json) et une forme ; la couleur ne fait
+// L'état d'un projet se lit par un mot (dans site.json → textes) et une forme ; la couleur ne fait
 // que l'accompagner.
 export const statuts = (t: Textes) =>
   ({
