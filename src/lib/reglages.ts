@@ -72,6 +72,12 @@ const siteSchema = z.object({
     copierSvg: texte,
     copie: texte, // remplace un instant le libellé d'un bouton « Copier »
     madeByNote: texte,
+    mesureTitre: texte, // bandeau de consentement à la mesure d'audience
+    mesureTexte: texte,
+    mesureAccepter: texte,
+    mesureRefuser: texte,
+    mesureReglage: texte, // pastille du pied de page qui rouvre le bandeau
+    legal: texte, // pastille du pied de page vers /legal/ (mentions légales et confidentialité)
   }),
   piedDePage: z.object({ lienCodeDuSite: z.string().url().or(z.literal('')) }),
 });
@@ -146,6 +152,9 @@ const paramSchema = z.object({
   couleurs: z.object({ accentClair: couleur, accentSombre: couleur }).strict(), // accent hors habillage
   hauteurSectionRepliee: z.number().int().positive(), // en pixels : au-delà, la section se replie avec « Tout afficher »
   madeBy: z.object(montre).strict(), // page non répertoriée /madeby/ (le badge pour mes autres sites)
+  // Mesure d'audience GoatCounter (l'adresse /count de son tableau de bord), chargée seulement si le
+  // visiteur l'accepte dans le bandeau ; vide ou non montrée : ni bandeau, ni mesure.
+  mesureAudience: z.object({ goatcounter: z.string().url().regex(/\/count$/, 'Adresse attendue : https://<code>.goatcounter.com/count').or(z.literal('')), ...montre }).strict(),
   sections: z.object({
     experience: sectionSchema('experience'),
     projets: sectionSchema('projets'),
@@ -181,6 +190,9 @@ export const affichage = {
   ...(Object.fromEntries(SECTIONS.map((s) => [s, estMontre(parametres.sections[s])])) as Record<Section, boolean>),
   madeBy: estMontre(parametres.madeBy),
 };
+
+/** L'adresse de comptage GoatCounter si la mesure d'audience est active en ce moment, sinon ''. */
+export const mesureAudience = estMontre(parametres.mesureAudience) ? parametres.mesureAudience.goatcounter : '';
 
 /** L'élément `id` de la section est-il montré en ce moment ? */
 export const elementAffiche = (section: Section, id: string) => {

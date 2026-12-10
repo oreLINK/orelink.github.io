@@ -681,4 +681,26 @@ html:not(.js) .badge-options, html:not(.js) .copy-actions { display: none; }
 .footer-links { display: flex; gap: 0.5rem; }
 .footer-links .icon-btn { color: var(--muted); transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease); }
 .footer-links .icon-btn:hover { color: var(--ink); background: var(--glass-strong); transform: translateY(-2px); }
+.footer-links [hidden] { display: none; }
+
+/* Bandeau de consentement à la mesure d'audience, posé en bas de l'écran (ui.ts le montre tant que le
+   visiteur n'a pas choisi). Verre presque opaque, pour rester lisible au-dessus du texte ; les deux réponses ont le même poids. */
+.consent {
+  position: fixed; z-index: 40; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); translate: -50% 0;
+  display: flex; align-items: center; gap: 0.75rem 1.25rem;
+  width: min(40rem, calc(100% - 1.5rem)); padding: 1rem 1rem 1rem 1.25rem; border-radius: var(--radius-lg);
+  font-size: 0.875rem; line-height: 1.5; color: var(--muted);
+  background: var(--banner); -webkit-backdrop-filter: var(--sheet-blur); backdrop-filter: var(--sheet-blur);
+}
+.consent[hidden] { display: none; }
+.consent strong { color: var(--ink); }
+.consent-actions { display: flex; gap: 0.5rem; flex: none; }
+@media (max-width: 36rem) {
+  .consent { flex-direction: column; align-items: stretch; }
+  .consent-actions > * { flex: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .consent { transition: opacity 0.4s ease, translate 0.6s var(--ease); }
+  @starting-style { .consent { opacity: 0; translate: -50% 1.5rem; } }
+}
 

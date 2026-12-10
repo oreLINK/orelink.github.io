@@ -66,6 +66,12 @@
     "copierCode": "Copy code",
     "copierSvg": "Copy SVG",
     "copie": "Copied",
-    "madeByNote": "Auto follows the visitor's device theme: black on a light device, white on a dark one. The SVG image embeds the coffee logo, so it shows up anywhere, even where HTML is not allowed."
+    "madeByNote": "Auto follows the visitor's device theme: black on a light device, white on a dark one. The SVG image embeds the coffee logo, so it shows up anywhere, even where HTML is not allowed.",
+    "mesureTitre": "Audience measurement",
+    "mesureTexte": "May I count your visit? It's anonymous: GoatCounter sets no cookies and keeps no personal data.",
+    "mesureAccepter": "Accept",
+    "mesureRefuser": "Decline",
+    "mesureReglage": "Audience measurement: change my choice",
+    "legal": "Legal notice and privacy"
   }
 }

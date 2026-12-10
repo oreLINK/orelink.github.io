@@ -1,0 +1,28 @@
+---
+// Mentions légales et confidentialité, à /legal/ (et /en/legal/), ouverte par la balance du pied de
+// page. Le texte est dans src/content/legal/<langue>.md, une tuile de verre par partie `##` ; le
+// bouton « Changer mon choix » de la confidentialité rouvre le bandeau de mesure d'audience (ui.ts).
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { reglages } from '../lib/reglages';
+import { langueDe } from '../lib/i18n';
+
+const langue = langueDe(Astro.url);
+const { profil } = reglages(langue);
+const page = await getEntry('legal', langue);
+if (!page) throw new Error(`src/content/legal/${langue}.md manque : la page légale existe dans chaque langue du site`);
+const { Content } = await render(page);
+---
+
+<Base title={`${page.data.titre} · ${profil.prenom} ${profil.nom}`} description={page.data.description}>
+  <header class="page-head reveal">
+    <h1>{page.data.titre}</h1>
+    <p class="lead">{page.data.description}</p>
+  </header>
+
+  <main id="contenu" class="sections">
+    <article class="stack fiche legal">
+      <Content />
+    </article>
+  </main>
+</Base>

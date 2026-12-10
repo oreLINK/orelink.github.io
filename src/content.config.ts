@@ -131,4 +131,12 @@ const projetsEn = defineCollection({
     .strict(), // un champ inconnu fait échouer le build, comme dans src/data/en/
 });
 
-export const collections = { experiences, formations, certifications, benevolat, projets, projetsEn };
+// ── Mentions légales et confidentialité : une page par langue, src/content/legal/<langue>.md ────
+// Une tuile par partie `##`, comme les fiches projet (src/lib/tuiles.ts). Le fichier de chaque
+// langue du site est obligatoire (src/vues/Legal.astro).
+const legal = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/legal' }),
+  schema: z.object({ titre: z.string(), description: z.string() }).strict(),
+});
+
+export const collections = { experiences, formations, certifications, benevolat, projets, projetsEn, legal };

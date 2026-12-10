@@ -38,6 +38,7 @@
   /* Fiche d'un projet : un voile léger sur la page, puis le panneau, un verre plus épais. */
   --scrim: rgb(17 19 24 / 0.16);
   --sheet: rgb(255 255 255 / 0.66);
+  --banner: rgb(255 255 255 / 0.88); /* bandeau posé sur le texte : plus opaque que la fiche */
   --sheet-blur: blur(36px) saturate(180%);
   --glass-blur: blur(20px) saturate(160%);
 
@@ -86,6 +87,7 @@
     --glass-hover: rgb(255 255 255 / 0.06);
     --scrim: rgb(0 0 0 / 0.42);
     --sheet: rgb(22 25 31 / 0.7);
+    --banner: rgb(22 25 31 / 0.9);
   }
 }
 
@@ -116,4 +118,5 @@
   --glass-hover: rgb(255 255 255 / 0.06);
   --scrim: rgb(0 0 0 / 0.42);
   --sheet: rgb(22 25 31 / 0.7);
+  --banner: rgb(22 25 31 / 0.9);
 }

@@ -78,6 +78,7 @@ Everything on the page comes from these files; the code never needs to change.
 | `src/data/certifications.json` | Certifications |
 | `src/data/benevolat.json` | Volunteering |
 | `src/content/projets/projet-<n>/` | Projects: one folder per project, `fr.md`, optional `en.md` |
+| `src/content/legal/` | Legal notice and privacy page (`/legal/`, scales button in the footer), `fr.md` and `en.md` |
 | `src/data/en/*.json` | English translation (text only) |
 
 To add an entry, add an object to the relevant array, with the next free number as its `id`
@@ -113,6 +114,12 @@ generated pages entirely, in both languages, e.g. to preview a project locally b
   must be listed, once; an entry missing from the file, or an `id` with no entry, fails the build,
   even while its section is off.
 - `madeBy`: the unlisted `/madeby/` page (see below).
+- `mesureAudience`: visitor counting with GoatCounter. `goatcounter` is the `/count` address of
+  your GoatCounter site; while it is shown, a banner asks each visitor first, and the GoatCounter
+  script loads only after "Accept" (no JavaScript: no banner, no counting). The answer is kept for
+  six months in the browser, then asked again; a chart button in the footer reopens the banner.
+  Opened project overviews are counted too, as `/#projet-3`. Off locally by default
+  (`"local": false`), so your own test visits are not counted.
 - `hauteurSectionRepliee`: above this height (in pixels), a section collapses behind a
   "Show all" button.
 - `couleurs.accentClair` / `couleurs.accentSombre`: button and link color in light and dark

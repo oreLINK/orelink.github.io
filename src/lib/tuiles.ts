@@ -2,7 +2,7 @@
 // verre. Les parties « Avant », « Pendant » et « Après » (« Before », « During », « After » en
 // anglais) forment une frise : un jalon par tuile,
 // reliés par un trait (global.css, .step). Plugin rehype branché dans astro.config.mjs ; il ne
-// touche qu'au Markdown de src/content/projets/.
+// touche qu'au Markdown de src/content/projets/ et à celui de la page légale (src/content/legal/).
 import type { Element, ElementContent, Root } from 'hast';
 
 const ETAPES = ['Avant', 'Pendant', 'Après', 'Before', 'During', 'After'];
@@ -20,7 +20,7 @@ const texte = (n: ElementContent): string =>
 export function tuilesParQuestion() {
   return (arbre: Root, fichier: { path?: string; history?: string[] }) => {
     const chemin = fichier.path ?? fichier.history?.[0] ?? '';
-    if (!/[\\/]content[\\/]projets[\\/]/.test(chemin)) return;
+    if (!/[\\/]content[\\/](projets|legal)[\\/]/.test(chemin)) return;
     const tuiles: Element[] = [];
     for (const noeud of arbre.children as ElementContent[]) {
       const titre = noeud.type === 'element' && noeud.tagName === 'h2';

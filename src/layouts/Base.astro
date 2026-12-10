@@ -13,7 +13,7 @@ import Noel from '../components/habillages/Noel.astro';
 import NouvelAn from '../components/habillages/NouvelAn.astro';
 import FeteMusique from '../components/habillages/FeteMusique.astro';
 import { url, asset } from '../lib/paths';
-import { parametres, reglages, themes } from '../lib/reglages';
+import { mesureAudience, parametres, reglages, themes } from '../lib/reglages';
 import { LANGUES, cheminSansLangue, langueDe, type Langue } from '../lib/i18n';
 
 interface Props {
@@ -157,9 +157,27 @@ const accents = `--accent-light: ${parametres.couleurs.accentClair}; --accent-da
           {profil.liens.linkedin && <a class="icon-btn glass" href={profil.liens.linkedin} rel="me" aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" /></a>}
           {profil.liens.github && <a class="icon-btn glass" href={profil.liens.github} rel="me" aria-label="GitHub" title="GitHub"><Icon name="github" /></a>}
           {site.piedDePage.lienCodeDuSite && <a class="icon-btn glass" href={site.piedDePage.lienCodeDuSite} aria-label={t.codeDuSite} title={t.codeDuSite}><Icon name="code" /></a>}
+          {mesureAudience && <button class="icon-btn glass" type="button" aria-label={t.mesureReglage} title={t.mesureReglage} data-consent-ouvrir hidden><Icon name="chart" /></button>}
+          <a class="icon-btn glass" href={url('legal/', langue)} aria-label={t.legal} title={t.legal}><Icon name="scale" /></a>
         </nav>
       </footer>
     </div>
+
+    {/* Bandeau de consentement à la mesure d'audience (param.json → mesureAudience) : GoatCounter n'est
+        chargé qu'après « Accepter » (ui.ts). Sans JavaScript, ni bandeau ni mesure. */}
+    {
+      mesureAudience && (
+        <section class="consent glass" aria-labelledby="consent-titre" data-consent data-goatcounter={mesureAudience} hidden>
+          <p>
+            <strong id="consent-titre">{t.mesureTitre}</strong> {t.mesureTexte}
+          </p>
+          <div class="consent-actions">
+            <button class="btn btn-soft" type="button" data-consent-choix="non">{t.mesureRefuser}</button>
+            <button class="btn btn-soft" type="button" data-consent-choix="oui">{t.mesureAccepter}</button>
+          </div>
+        </section>
+      )
+    }
 
     <script>
       import '../scripts/ui';

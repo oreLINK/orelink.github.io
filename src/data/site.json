@@ -73,7 +73,13 @@
     "copierCode": "Copier le code",
     "copierSvg": "Copier le SVG",
     "copie": "Copié",
-    "madeByNote": "Auto suit le thème de l'appareil du visiteur : noir sur un appareil en clair, blanc en sombre. L'image SVG intègre le logo du café : elle s'affiche partout, même là où le HTML est refusé."
+    "madeByNote": "Auto suit le thème de l'appareil du visiteur : noir sur un appareil en clair, blanc en sombre. L'image SVG intègre le logo du café : elle s'affiche partout, même là où le HTML est refusé.",
+    "mesureTitre": "Mesure d'audience",
+    "mesureTexte": "Puis-je compter votre visite ? C'est anonyme : GoatCounter ne dépose aucun cookie et ne garde aucune donnée personnelle.",
+    "mesureAccepter": "Accepter",
+    "mesureRefuser": "Refuser",
+    "mesureReglage": "Mesure d'audience : changer mon choix",
+    "legal": "Mentions légales et confidentialité"
   },
 
   "piedDePage": {
