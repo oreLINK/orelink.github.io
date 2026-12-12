@@ -30,17 +30,16 @@
     "filtrerProjets": "Filter projects",
     "retirerFiltre": "Remove filter",
     "cadres": { "experience": "Professional", "formation": "Academic", "perso": "Personal" },
-    "ficheProjet": "Project overview",
     "voirLeProjet": "View project",
     "codeSource": "Source code",
     "statut": "Status",
-    "commenceEn": "Started",
-    "role": "Role",
+    "periode": "Period",
+    "typeProjet": "Type",
     "technologies": "Technologies",
     "statuts": {
       "en-ligne": "Live",
       "en-cours": "In progress",
-      "archive": "Archived"
+      "termine": "Completed"
     },
     "themeClair": "Switch to light theme",
     "themeSombre": "Switch to dark theme",
@@ -71,6 +70,8 @@
     "mesureTexte": "May I count your visit? It's anonymous: GoatCounter sets no cookies and keeps no personal data.",
     "mesureAccepter": "Accept",
     "mesureRefuser": "Decline",
+    "mesureAccepte": "Choice saved: thank you, your visit is counted.",
+    "mesureRefuse": "Choice saved: nothing will be counted.",
     "mesureReglage": "Audience measurement: change my choice",
     "legal": "Legal notice and privacy"
   }

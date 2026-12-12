@@ -317,8 +317,9 @@ if (madeBy && donneesBadge) {
 
 // ---------- Mesure d'audience (GoatCounter), seulement avec l'accord du visiteur ----------
 // Le bandeau (Base.astro) n'existe que si param.json → mesureAudience est actif. Le script de
-// GoatCounter n'est chargé qu'après « Accepter » : avant, rien ne part vers lui. Le choix est gardé
-// six mois dans ce navigateur, puis redemandé ; la pastille du pied de page le rouvre à tout moment.
+// GoatCounter n'est chargé qu'après « Accepter » : avant, rien ne part vers lui. Le choix fait, le
+// bandeau le confirme deux secondes, puis s'en va. Il est gardé six mois dans ce navigateur, puis
+// redemandé ; la pastille du pied de page et les mentions légales rouvrent le bandeau à tout moment.
 // Les fiches ouvertes comptent aussi, comme des pages : /#projet-3.
 
 type GoatCounter = { count?: (v: { path: string; title?: string }) => void };
@@ -357,7 +358,26 @@ if (bandeau) {
     else enAttente.push({ path, title });
   };
 
-  const montrer = (oui: boolean) => (bandeau.hidden = !oui);
+  const message = bandeau.querySelector<HTMLElement>('[data-consent-message]')!;
+  let minuteurs: number[] = [];
+  const montrer = (oui: boolean) => {
+    minuteurs.forEach(clearTimeout);
+    minuteurs = [];
+    bandeau.classList.remove('is-done', 'is-leaving');
+    message.textContent = '';
+    bandeau.hidden = !oui;
+  };
+  // La confirmation reste deux secondes (lue aussi par les lecteurs d'écran : role="status"), puis le
+  // bandeau descend et s'efface avant d'être masqué.
+  const confirmer = (choix: string) => {
+    message.textContent = (choix === 'oui' ? bandeau.dataset.labelOui : bandeau.dataset.labelNon) ?? '';
+    bandeau.classList.add('is-done');
+    const depart = 2000 + (still ? 0 : 300); // le temps que la confirmation apparaisse
+    minuteurs = [
+      window.setTimeout(() => bandeau.classList.add('is-leaving'), depart),
+      window.setTimeout(() => montrer(false), depart + (still ? 0 : 450)),
+    ];
+  };
   bandeau.querySelectorAll<HTMLButtonElement>('[data-consent-choix]').forEach((bouton) =>
     bouton.addEventListener('click', () => {
       const choix = bouton.dataset.consentChoix!;
@@ -365,17 +385,24 @@ if (bandeau) {
         localStorage.setItem(CLE, JSON.stringify({ choix, date: Date.now() }));
       } catch {}
       accord = choix === 'oui';
-      montrer(false);
+      confirmer(choix);
       if (accord) charger();
     }),
   );
 
-  // Pastille du pied de page, et bouton de la page de confidentialité.
+  // Pastille du pied de page, et bouton des mentions légales (qui se referment d'abord : sous une
+  // fiche ouverte, le reste de la page est inerte).
   document.querySelectorAll<HTMLButtonElement>('[data-consent-ouvrir]').forEach((reglage) => {
     reglage.hidden = false;
     reglage.addEventListener('click', () => {
+      const versLeBandeau = () => bandeau.querySelector<HTMLButtonElement>(`[data-consent-choix="${accord ? 'oui' : 'non'}"]`)?.focus();
+      const fiche = reglage.closest('dialog');
       montrer(true);
-      bandeau.querySelector<HTMLButtonElement>(`[data-consent-choix="${accord ? 'oui' : 'non'}"]`)?.focus();
+      if (fiche?.open) {
+        // après la fermeture, qui rend d'abord le focus au bouton qui avait ouvert la fiche
+        fiche.addEventListener('close', () => setTimeout(versLeBandeau), { once: true });
+        fiche.close();
+      } else versLeBandeau();
     });
   });
 
@@ -383,15 +410,20 @@ if (bandeau) {
   else if (lire() === null) montrer(true);
 }
 
-// ---------- Fiches des projets, par-dessus la page ----------
-// Un clic sur une tuile fait grandir la fiche (<dialog>) depuis la tuile jusqu'à couvrir la page ; elle
-// y rentre en se refermant (bouton, Échap ou clic sur le voile). L'adresse suit (/#projet-<n>) :
-// le bouton Retour referme la fiche, et un lien vers une fiche l'ouvre dès l'arrivée.
+// ---------- Fiches par-dessus la page : fiches projet, mentions légales ----------
+// Un clic sur une tuile projet fait grandir sa fiche projet (<dialog>) depuis la tuile jusqu'à couvrir
+// la page ; elle y rentre en se refermant (bouton, Échap ou clic sur le voile). Les mentions légales
+// naissent de même de la balance du pied de page. L'adresse suit (/#projet-<n>, /#legal) : le bouton
+// Retour referme la fiche, et un lien vers une fiche l'ouvre dès l'arrivée.
 
 const sheets = [...document.querySelectorAll<HTMLDialogElement>('[data-sheet]')];
 if (sheets.length && 'showModal' in HTMLDialogElement.prototype) {
-  const tuileDe = (sheet: HTMLDialogElement) =>
-    document.querySelector<HTMLAnchorElement>(`[data-sheet-open][href="#${sheet.id}"]`)?.closest<HTMLElement>('.tile') ?? null;
+  const ouvreurDe = (sheet: HTMLDialogElement) => document.querySelector<HTMLAnchorElement>(`[data-sheet-open][href="#${sheet.id}"]`);
+  // D'où naît la fiche : sa tuile projet, ou le bouton qui l'ouvre.
+  const tuileDe = (sheet: HTMLDialogElement) => {
+    const ouvreur = ouvreurDe(sheet);
+    return ouvreur?.closest<HTMLElement>('.tile') ?? ouvreur;
+  };
   const parId = (id: string) => sheets.find((s) => s.id === id && id !== '');
   const animations = new WeakMap<HTMLDialogElement, Animation[]>();
 
@@ -491,7 +523,7 @@ if (sheets.length && 'showModal' in HTMLDialogElement.prototype) {
         if (history.state?.fiche === sheet.id) history.back();
         else history.replaceState(null, '', location.pathname + location.search);
       }
-      tuileDe(sheet)?.querySelector<HTMLElement>('[data-sheet-open]')?.focus({ preventScroll: true });
+      ouvreurDe(sheet)?.focus({ preventScroll: true });
     });
   });
 

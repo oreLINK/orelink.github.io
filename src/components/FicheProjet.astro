@@ -1,13 +1,16 @@
 ---
-// Fiche d'un projet, par-dessus la page : un <dialog> qui naît de la tuile cliquée et défile seul
+// Fiche projet, par-dessus la page : un <dialog> qui naît de la tuile projet cliquée et défile seul
 // (ouverture, fermeture, adresse /#projet-<n> : ui.ts). Sans JavaScript, le lien de la tuile y mène
-// quand même (:target, global.css). Le contenu est le corps de src/content/projets/<slug>/fr.md, ou
-// de en.md sur la page anglaise ; sans en.md, la fiche reste en français, avec un bandeau.
+// quand même (:target, global.css). Titre et résumé longs, puis statut, période et type en
+// pastilles, technologies, puis le corps de src/content/projets/projet-<n>/fr.md, ou de en.md sur la page
+// anglaise ; sans en.md, la fiche reste en français, avec un bandeau.
 import { render } from 'astro:content';
 import Icon from './Icon.astro';
 import Tags from './Tags.astro';
-import { statuts, type Projet } from '../lib/projets';
-import { dateLisible } from '../lib/dates';
+import LogoProjet from './LogoProjet.astro';
+import OrgMark from './OrgMark.astro';
+import { ICONES_CADRES, statuts, typeDe, type Projet } from '../lib/projets';
+import { periode } from '../lib/dates';
 import { reglages } from '../lib/reglages';
 import { langueDe } from '../lib/i18n';
 
@@ -19,6 +22,7 @@ const langue = langueDe(Astro.url);
 const { t } = reglages(langue);
 const p = projet.data;
 const statut = statuts(t)[p.statut];
+const type = await typeDe(projet, langue);
 const { Content } = await render(projet.texte); // une tuile par question (src/lib/tuiles.ts)
 const lang = projet.traduit ? undefined : 'fr'; // projet non traduit, sur la page anglaise
 const id = projet.id; // projet-3 : l'adresse de la fiche est /#projet-3
@@ -31,11 +35,10 @@ const id = projet.id; // projet-3 : l'adresse de la fiche est /#projet-3
     <div class="sheet-scroll">
       <div class="sheet-body stack">
         <header class="project-intro">
-          <span class="app-icon is-lg" style={p.couleur && `--c: ${p.couleur}`} aria-hidden="true">{p.titre[0]}</span>
+          <LogoProjet projet={projet} grand />
           <div>
-            <p class="eyebrow">{t.ficheProjet}</p>
-            <h2 id={`titre-${id}`} lang={lang}>{p.titre}</h2>
-            <p class="lead" lang={lang}>{p.resume}</p>
+            <h2 id={`titre-${id}`} lang={lang}>{p.fiche.titre}</h2>
+            <p class="lead" lang={lang}>{p.fiche.resume}</p>
           </div>
           {
             (p.lien || p.depot) && (
@@ -55,21 +58,26 @@ const id = projet.id; // projet-3 : l'adresse de la fiche est /#projet-3
             <dd><span class:list={['badge', `is-${p.statut}`, `tone-${statut.ton}`]}>{statut.mot}</span></dd>
           </div>
           <div>
-            <dt>{t.commenceEn}</dt>
-            <dd>{dateLisible(p.date, langue)}</dd>
+            <dt>{t.periode}</dt>
+            <dd>
+              <ul class="fact-chips">
+                <li class="chip"><Icon name="calendar" class="icon-sm" />{periode(p.debut, p.fin ?? null, langue)}</li>
+              </ul>
+            </dd>
           </div>
-          {
-            p.role && (
-              <div>
-                <dt>{t.role}</dt>
-                <dd lang={lang}>{p.role}</dd>
-              </div>
-            )
-          }
+          <div>
+            <dt>{t.typeProjet}</dt>
+            <dd>
+              <ul class="fact-chips">
+                <li class="chip"><Icon name={ICONES_CADRES[type.cadre]} class="icon-sm" />{type.nom}</li>
+                {type.lieu && <li class="chip"><OrgMark name={type.lieu.nom} logo={type.lieu.logo} size="sm" />{type.lieu.nom}</li>}
+              </ul>
+            </dd>
+          </div>
           {
             p.stack.length > 0 && (
               <div class="is-wide">
-                <dt>{t.technologies}</dt>
+                <dt class="visually-hidden">{t.technologies}</dt>
                 <dd><Tags items={p.stack} label={t.technologies} /></dd>
               </div>
             )

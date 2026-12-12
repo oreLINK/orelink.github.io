@@ -36,17 +36,16 @@
     "filtrerProjets": "Filtrer les projets",
     "retirerFiltre": "Retirer le filtre",
     "cadres": { "experience": "Professionnel", "formation": "Académique", "perso": "Personnel" },
-    "ficheProjet": "Fiche projet",
     "voirLeProjet": "Voir le projet",
     "codeSource": "Code source",
     "statut": "Statut",
-    "commenceEn": "Commencé en",
-    "role": "Rôle",
+    "periode": "Période",
+    "typeProjet": "Type",
     "technologies": "Technologies",
     "statuts": {
       "en-ligne": "En ligne",
       "en-cours": "En cours",
-      "archive": "Archivé"
+      "termine": "Terminé"
     },
     "themeClair": "Passer au thème clair",
     "themeSombre": "Passer au thème sombre",
@@ -78,6 +77,8 @@
     "mesureTexte": "Puis-je compter votre visite ? C'est anonyme : GoatCounter ne dépose aucun cookie et ne garde aucune donnée personnelle.",
     "mesureAccepter": "Accepter",
     "mesureRefuser": "Refuser",
+    "mesureAccepte": "Choix enregistré : merci, votre visite est comptée.",
+    "mesureRefuse": "Choix enregistré : rien ne sera compté.",
     "mesureReglage": "Mesure d'audience : changer mon choix",
     "legal": "Mentions légales et confidentialité"
   },

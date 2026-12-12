@@ -1,14 +1,18 @@
 ---
-titre: Pottoka
-resume: Apprendre le basque (euskara) en français, façon Duolingo, avec Pottoka, le poney pottok à la txapela rouge.
-date: 2026-08
+tuile:
+  titre: "Pottoka"
+  resume: "Apprendre le basque en français, façon Duolingo, avec un poney pottok à la txapela rouge."
+fiche:
+  titre: "Pottoka, apprendre le basque en s'amusant"
+  resume: "Apprendre le basque (euskara) depuis le français, façon Duolingo : des leçons courtes, des exercices et des cours de lecture, avec Pottoka, le poney pottok à la txapela rouge. Sans compte ni serveur, avec un contenu séparé du code."
+debut: 2026-08
 statut: en-ligne
-role: Projet personnel
 lien: https://orelink.github.io/pottoka/
 depot: https://github.com/oreLINK/pottoka
 stack: [React, Vite, CSS, JSON, Markdown]
 ordre: 4
 couleur: "#D23A4B"
+logo: logos/projets/projet-4.svg
 ---
 
 ## Quelle était la situation au départ ?

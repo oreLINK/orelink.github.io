@@ -1,12 +1,17 @@
 ---
-titre: Installation interactive de pixel art lumineux
-resume: Un mur de pixels lumineux et interactif, piloté par Arduino, exposé avec la SNCF dans le hall Belcier de la gare Saint-Jean de Bordeaux.
-date: 2018-02
-statut: archive
-role: Projet étudiant, club Innovation de l'IUT
+tuile:
+  titre: "Pixel art lumineux"
+  resume: "Un mur de pixels lumineux et interactif, exposé avec la SNCF en gare Saint-Jean de Bordeaux."
+fiche:
+  titre: "Installation interactive de pixel art lumineux"
+  resume: "Conception et réalisation d'un mur de pixels lumineux et interactif, piloté par Arduino, au club Innovation de l'IUT Informatique de Bordeaux. La maquette finale a été exposée avec la SNCF dans le hall Belcier de la gare Saint-Jean, dans le cadre d'un concours de valorisation artistique."
+debut: 2018-02
+fin: 2018-02
+statut: termine
 lien: https://www.laviedurail.com/actualites/bordeaux-saint-jean-concours-photo-valoriser-pixel-art/
 stack: [Arduino, LED RGB, C, C++, Électronique]
 couleur: "#7B4FD6"
+logo: logos/projets/projet-1.svg
 formation: formation-3
 ---
 

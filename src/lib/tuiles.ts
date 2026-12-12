@@ -2,7 +2,7 @@
 // verre. Les parties « Avant », « Pendant » et « Après » (« Before », « During », « After » en
 // anglais) forment une frise : un jalon par tuile,
 // reliés par un trait (global.css, .step). Plugin rehype branché dans astro.config.mjs ; il ne
-// touche qu'au Markdown de src/content/projets/ et à celui de la page légale (src/content/legal/).
+// touche qu'au Markdown de src/content/projets/ et à celui des mentions légales (src/content/legal/).
 import type { Element, ElementContent, Root } from 'hast';
 
 const ETAPES = ['Avant', 'Pendant', 'Après', 'Before', 'During', 'After'];

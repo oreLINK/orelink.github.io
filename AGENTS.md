@@ -40,7 +40,7 @@ ordinateur **et** à ~390 px de large (pas de défilement horizontal).
 | `src/data/param.json` | Tous les paramètres : ce qui s'affiche (sections et éléments, par `id`), couleur d'accent, hauteur des replis, thèmes. |
 | `src/data/en/*.json` | Traduction anglaise : **uniquement les champs à traduire** (voir « Langues »). |
 | `src/content/projets/projet-<n>/` | Un projet par dossier : `fr.md` (en-tête complet : tuile ; corps : fiche), `en.md` (traduction, facultatif). |
-| `src/content/legal/` | Mentions légales et confidentialité, un fichier par langue (`fr.md`, `en.md`, tous deux obligatoires) : une tuile par partie `##`. À tenir à jour si la mesure d'audience, l'hébergeur ou ce que garde le navigateur change. |
+| `src/content/legal/` | Mentions légales et confidentialité, un fichier par langue (`fr.md`, `en.md`, tous deux obligatoires), ouvertes par-dessus la page depuis la balance du pied de page (`Legal.astro`, `/#legal`, pas de page à part) : une tuile par partie `##`. À tenir à jour si la mesure d'audience, l'hébergeur ou ce que garde le navigateur change. |
 | `src/content.config.ts` | Schémas des listes de `src/data/` et des projets. |
 | `src/lib/reglages.ts` | Schémas de `site.json`, `profil.json`, `param.json` ; `reglages(langue)` → `{ site, profil, t }` ; `parametres`, `affichage`, `elementAffiche()`. |
 | `src/lib/i18n.ts` | Langues, `langueDe(Astro.url)`, pose des traductions sur le français. |
@@ -50,10 +50,10 @@ ordinateur **et** à ~390 px de large (pas de défilement horizontal).
 | `src/lib/tuiles.ts` | Plugin rehype : sur les fiches projet, une tuile de verre par intertitre `##` (les cinq questions, voir README). |
 | `src/lib/paths.ts` | `url(chemin, langue)` pour les liens internes, `asset(chemin)` pour `public/`. |
 | `src/vues/` | Pages communes aux deux langues (accueil, made by, mentions légales). |
-| `src/pages/` | Routes seulement : `/`, `/madeby/` (`[outil].astro`, non répertoriée), `/legal/` (balance du pied de page), leurs versions `/en/…`, 404. Elles rendent une vue. |
+| `src/pages/` | Routes seulement : `/`, `/madeby/` (`[outil].astro`, non répertoriée), leurs versions `/en/…`, 404. Pas d'autre page : le reste s'ouvre par-dessus (fiches projet, mentions légales). Elles rendent une vue. |
 | `src/components/sections/` | Une section de l'accueil par fichier. |
 | `src/layouts/Base.astro` | `<head>`, scripts d'avant-rendu (thème, habillage), haut de page, pied de page. |
-| `src/components/sections/` + `ProjetCard`, `FicheProjet`, `FiltresProjets` | La section Projets : filtres à deux niveaux, tuiles (deux par ligne) et fiches en `<dialog>`, rangées après la liste. |
+| `src/components/sections/` + `TuileProjet`, `FicheProjet`, `LogoProjet`, `FiltresProjets` | La section Projets : filtres à deux niveaux, une **tuile projet** par projet (deux par ligne : logo, titre et résumé courts), qui ouvre sa **fiche projet** en `<dialog>` (titre et résumé longs, statut, période, type, technologies, puis le corps). Les fiches sont rangées après la liste. |
 | `src/lib/projets.ts` | Tri, statuts et filtres des projets : cadre (`experience` / `formation` / perso, d'après l'en-tête du projet) puis entreprise ou diplôme, tirés du CV ; un id inconnu fait échouer le build. |
 | `src/scripts/ui.ts` | Tout le JS navigateur : thème, menu des langues, replis « Voir plus », bulles, filtres et fiches des projets (ouverture depuis la tuile, adresse, Retour), mesure d'audience après consentement, liens externes, feux d'artifice du Nouvel An. |
 | `src/styles/tokens.css` | Jetons de design (couleurs clair/sombre, verre, rayons). |
@@ -61,6 +61,7 @@ ordinateur **et** à ~390 px de large (pas de défilement horizontal).
 | `src/styles/habillages/`, `src/components/habillages/` | Habillages (saisons, fêtes) : un CSS et un composant chacun, `commun.css`, `Etoiles` et `Flocons` partagés. |
 | `src/lib/decor.ts` | Positions pseudo-aléatoires (graine fixe) des éléments de décor. |
 | `public/logos/` | Logos d'organisations, carrés (400 × 400 de préférence). |
+| `.claude/skills/add-project/` | Skill `/add-project` : ajoute un projet (dossiers, logo, `param.json`), en demandant ce qui manque. |
 
 ## Conventions
 
@@ -101,11 +102,15 @@ ordinateur **et** à ~390 px de large (pas de défilement horizontal).
   retrouvées par `id`, les listes sans `id` (postes d'une entreprise, langues du profil) par
   position, les listes de textes (compétences) sont remplacées en entier. Un champ absent
   reste en français ; un champ ou un `id` inconnu **fait échouer le build** (c'est voulu).
-- Les projets le sont : `en.md` à côté de `fr.md`, avec seulement `titre`, `resume`, `role`,
-  `stack` (facultatif, remplacée en entier) et le texte. Sans `en.md`, la page anglaise montre le
+- Les projets le sont : `en.md` à côté de `fr.md`, avec seulement `tuile` et `fiche` (chacune
+  `titre` et `resume`), `stack` (facultatif, remplacée en entier) et le texte. Sans `en.md`, la page anglaise montre le
   français, marqué `lang="fr"`, avec un bandeau dans la fiche. Un champ inconnu dans `en.md` ou un
   `en.md` sans `fr.md` fait échouer le build. Dans la frise, « Avant / Pendant / Après » se traduit
   « Before / During / After » (`src/lib/tuiles.ts`).
+- **Le skill `/add-project` suit la section Projets** : tout changement de l'en-tête des projets
+  (`src/content.config.ts`), de leurs règles (`src/lib/projets.ts`), des tuiles, des fiches, des
+  intertitres du corps ou de `param.json → sections.projets` se reporte dans le même changement dans
+  `.claude/skills/add-project/SKILL.md`, pour qu'il n'écrive jamais un projet à l'ancienne.
 
 ## Thèmes
 

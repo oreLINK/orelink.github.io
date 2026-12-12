@@ -1,11 +1,11 @@
 ---
-// Projets : tous les projets, en grille de deux tuiles par ligne (une sur téléphone), triés selon
-// `ordre` puis du plus récent au plus ancien, repliés comme les autres sections, avec des filtres
-// par cadre (FiltresProjets.astro ; chaque tuile porte le sien). Chaque tuile ouvre la fiche du
-// projet par-dessus la page ; les fiches sont rangées après la liste, hors du repli.
+// Projets : une tuile projet par projet, deux par ligne (une sur téléphone), triées selon `ordre`
+// puis du plus récent au plus ancien, repliées comme les autres sections, avec des filtres par cadre
+// (FiltresProjets.astro ; chaque tuile porte le sien). Chaque tuile projet ouvre sa fiche projet
+// par-dessus la page ; les fiches sont rangées après la liste, hors du repli.
 import SectionHead from '../SectionHead.astro';
 import Repli from '../Repli.astro';
-import ProjetCard from '../ProjetCard.astro';
+import TuileProjet from '../TuileProjet.astro';
 import FicheProjet from '../FicheProjet.astro';
 import FiltresProjets from '../FiltresProjets.astro';
 import { cadreDe, filtresProjets, projets as projetsDans } from '../../lib/projets';
@@ -29,7 +29,7 @@ const filtres = await filtresProjets(projets, langue);
         <ul class="tiles projects">
           {projets.map((p) => (
             <li class="reveal" data-cadre={cadreDe(p).cadre} data-lieu={cadreDe(p).lieu}>
-              <ProjetCard projet={p} />
+              <TuileProjet projet={p} />
             </li>
           ))}
         </ul>

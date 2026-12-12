@@ -1,7 +1,10 @@
 ---
-titre: Poudreuse
-resume: An isometric 3D ski resort management game, on mountain ranges generated from a seed.
-role: Side project
+tuile:
+  titre: "Poudreuse"
+  resume: "An isometric 3D ski resort management game, on generated mountains."
+fiche:
+  titre: "Poudreuse, a ski resort management game"
+  resume: "Build your ski resort (runs, lifts, buildings) in isometric 3D, on a mountain range generated from a seed. The resort lives with day and night, the seasons, the weather, the snowpack and avalanches."
 ---
 
 ## What does it do?

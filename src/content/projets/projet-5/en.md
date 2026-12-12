@@ -1,7 +1,10 @@
 ---
-titre: Terminus
-resume: The last tram home, in Bordeaux Métropole. A countdown that tells you when to leave, and which way to go.
-role: Side project
+tuile:
+  titre: "Terminus"
+  resume: "The last tram home in Bordeaux Métropole, as a countdown."
+fiche:
+  titre: "Terminus, the last tram home"
+  resume: "At night in Bordeaux Métropole, Terminus answers a single question: when do I have to leave to catch the last tram? It starts from the destination, works back in time and shows a countdown to the moment to leave, with the way to go."
 ---
 
 ## Before
