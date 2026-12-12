@@ -1,8 +1,10 @@
 ---
-// Tuile d'un projet. Toute la tuile ouvre sa fiche par-dessus la page (FicheProjet.astro, ui.ts) ;
-// les deux petits boutons ouvrent le projet en ligne et son code.
+// Tuile projet, dans la section Projets : logo, titre et résumé courts. Toute la tuile ouvre la fiche
+// projet par-dessus la page (FicheProjet.astro, ui.ts) ; les deux petits boutons ouvrent le projet en
+// ligne et son code.
 import Icon from './Icon.astro';
-import { statuts, type Projet } from '../lib/projets';
+import LogoProjet from './LogoProjet.astro';
+import type { Projet } from '../lib/projets';
 import { reglages } from '../lib/reglages';
 import { langueDe } from '../lib/i18n';
 
@@ -10,36 +12,35 @@ interface Props {
   projet: Projet;
 }
 const { projet } = Astro.props;
+const { tuile } = projet.data;
 const p = projet.data;
 const { t } = reglages(langueDe(Astro.url));
-const statut = statuts(t)[p.statut];
 const fiche = projet.id;
 const lang = projet.traduit ? undefined : 'fr'; // projet non traduit, sur la page anglaise
 ---
 
 <article class="tile glass project">
   <div class="project-head">
-    <span class="app-icon" style={p.couleur && `--c: ${p.couleur}`} aria-hidden="true">{p.titre[0]}</span>
-    <h3 class="project-title" lang={lang}>{p.titre}</h3>
-    <span class:list={['badge', `is-${p.statut}`, `tone-${statut.ton}`]}>{statut.mot}</span>
+    <LogoProjet projet={projet} />
+    <h3 class="project-title" lang={lang}>{tuile.titre}</h3>
   </div>
-  <p class="project-text" lang={lang}>{p.resume}</p>
+  <p class="project-text" lang={lang}>{tuile.resume}</p>
   <div class="project-foot">
     <a class="project-link" href={`#${fiche}`} aria-haspopup="dialog" aria-controls={fiche} data-sheet-open>
-      {t.voirLaFiche}<span class="visually-hidden"> : {p.titre}</span>
+      {t.voirLaFiche}<span class="visually-hidden"> : {tuile.titre}</span>
       <Icon name="arrow-right" class="icon-sm" />
     </a>
     {
       p.lien && (
         <a class="icon-btn" href={p.lien} title={t.voirLeProjet}>
-          <Icon name="external" /><span class="visually-hidden">{t.voirLeProjet} {p.titre}</span>
+          <Icon name="external" /><span class="visually-hidden">{t.voirLeProjet} {tuile.titre}</span>
         </a>
       )
     }
     {
       p.depot && (
         <a class="icon-btn" href={p.depot} title={t.codeSource}>
-          <Icon name="code" /><span class="visually-hidden">{t.codeSource} : {p.titre}</span>
+          <Icon name="code" /><span class="visually-hidden">{t.codeSource} : {tuile.titre}</span>
         </a>
       )
     }

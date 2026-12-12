@@ -1,0 +1,29 @@
+---
+// Logo d'un projet, dans sa tuile projet et en grand dans sa fiche projet. Sans logo (projet pas
+// encore publié), une pastille de sa couleur avec l'initiale de son titre.
+import { existsSync } from 'node:fs';
+import { asset } from '../lib/paths';
+import type { Projet } from '../lib/projets';
+
+interface Props {
+  projet: Projet;
+  grand?: boolean;
+}
+const { projet, grand = false } = Astro.props;
+const p = projet.data;
+if (p.logo && !/^https?:\/\//.test(p.logo) && !existsSync(`public/${p.logo}`)) {
+  throw new Error(`Projet src/content/projets/${projet.id}/fr.md : le logo public/${p.logo} n'existe pas`);
+}
+---
+
+{
+  p.logo ? (
+    <span class:list={['app-icon has-logo', { 'is-lg': grand }]} aria-hidden="true">
+      <img src={asset(p.logo)} alt="" width="80" height="80" loading="lazy" decoding="async" />
+    </span>
+  ) : (
+    <span class:list={['app-icon', { 'is-lg': grand }]} style={p.couleur && `--c: ${p.couleur}`} aria-hidden="true">
+      {p.tuile.titre[0]}
+    </span>
+  )
+}

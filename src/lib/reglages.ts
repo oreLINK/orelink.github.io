@@ -38,14 +38,13 @@ const siteSchema = z.object({
     filtrerProjets: texte, // nom de la barre de filtres de la section Projets
     retirerFiltre: texte, // « Retirer le filtre : Professionnel » (pastille choisie, avec ×)
     cadres: z.object({ experience: texte, formation: texte, perso: texte }), // filtres de niveau 1
-    ficheProjet: texte,
     voirLeProjet: texte,
     codeSource: texte,
     statut: texte,
-    commenceEn: texte,
-    role: texte,
+    periode: texte, // fiche projet : « févr. 2018 – aujourd'hui »
+    typeProjet: texte, // fiche projet : Professionnel, Académique ou Personnel (t.cadres)
     technologies: texte,
-    statuts: z.object({ 'en-ligne': texte, 'en-cours': texte, archive: texte }),
+    statuts: z.object({ 'en-ligne': texte, 'en-cours': texte, termine: texte }),
     themeClair: texte,
     themeSombre: texte,
     allerAuContenu: texte,
@@ -76,8 +75,10 @@ const siteSchema = z.object({
     mesureTexte: texte,
     mesureAccepter: texte,
     mesureRefuser: texte,
+    mesureAccepte: texte, // confirmation, à la place de la question, avant que le bandeau ne parte
+    mesureRefuse: texte,
     mesureReglage: texte, // pastille du pied de page qui rouvre le bandeau
-    legal: texte, // pastille du pied de page vers /legal/ (mentions légales et confidentialité)
+    legal: texte, // pastille du pied de page qui ouvre les mentions légales et la confidentialité (/#legal)
   }),
   piedDePage: z.object({ lienCodeDuSite: z.string().url().or(z.literal('')) }),
 });

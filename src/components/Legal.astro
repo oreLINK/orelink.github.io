@@ -1,0 +1,38 @@
+---
+// Mentions légales et confidentialité, par-dessus la page comme une fiche projet : un <dialog> ouvert
+// par la balance du pied de page (adresse /#legal, ouverture et fermeture : ui.ts), présent sur toutes
+// les pages (Base.astro). Le texte est dans src/content/legal/<langue>.md, une tuile de verre par
+// partie `##` ; son bouton « Changer mon choix » rouvre le bandeau de mesure d'audience.
+import { getEntry, render } from 'astro:content';
+import Icon from './Icon.astro';
+import { reglages } from '../lib/reglages';
+import { langueDe } from '../lib/i18n';
+
+const langue = langueDe(Astro.url);
+const { t } = reglages(langue);
+const page = await getEntry('legal', langue);
+if (!page) throw new Error(`src/content/legal/${langue}.md manque : les mentions légales existent dans chaque langue du site`);
+const { Content } = await render(page);
+---
+
+<dialog class="sheet" id="legal" aria-labelledby="titre-legal" data-sheet>
+  <div class="sheet-panel glass">
+    <a class="icon-btn glass sheet-close" href="#pied" aria-label={t.fermer} title={t.fermer} data-sheet-close><Icon name="close" /></a>
+
+    <div class="sheet-scroll">
+      <div class="sheet-body stack">
+        <header class="project-intro">
+          <span class="app-icon is-lg" aria-hidden="true"><Icon name="scale" /></span>
+          <div>
+            <h2 id="titre-legal">{page.data.titre}</h2>
+            <p class="lead">{page.data.description}</p>
+          </div>
+        </header>
+
+        <article class="stack fiche">
+          <Content />
+        </article>
+      </div>
+    </div>
+  </div>
+</dialog>

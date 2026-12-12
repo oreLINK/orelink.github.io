@@ -1,7 +1,10 @@
 ---
-titre: Interactive light-up pixel art installation
-resume: An interactive wall of light-up pixels, driven by Arduino, exhibited with SNCF in the Belcier hall of Bordeaux Saint-Jean station.
-role: Student project, IUT Innovation club
+tuile:
+  titre: "Light-up pixel art"
+  resume: "An interactive wall of light-up pixels, exhibited with SNCF at Bordeaux Saint-Jean station."
+fiche:
+  titre: "Interactive light-up pixel art installation"
+  resume: "Design and build of an interactive wall of light-up pixels, driven by Arduino, at the Innovation club of the Bordeaux IUT Computer Science department. The final model was exhibited with SNCF in the Belcier hall of Saint-Jean station, as part of an artistic showcase contest."
 stack: [Arduino, RGB LEDs, C, C++, Electronics]
 ---
 

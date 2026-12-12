@@ -1,9 +1,12 @@
 ---
-titre: Simulateur Frais Réels
-resume: Calculer ses frais réels de salarié et les comparer à l'abattement forfaitaire de 10 %, sans qu'aucune donnée ne quitte le navigateur.
-date: 2026-04
+tuile:
+  titre: "Frais réels"
+  resume: "Savoir si déduire ses frais réels vaut mieux que l'abattement de 10 %, sans qu'aucune donnée ne quitte le navigateur."
+fiche:
+  titre: "Simulateur de frais réels"
+  resume: "Calculer ses frais réels de salarié et les comparer à l'abattement forfaitaire de 10 %, pour les revenus 2025. Une question à la fois, trois scénarios comparés et un PDF complet à télécharger, sans qu'aucune donnée ne quitte le navigateur."
+debut: 2026-04
 statut: en-ligne
-role: Projet personnel
 lien: https://orelink.github.io/frais-reels/
 depot: https://github.com/oreLINK/frais-reels
 stack: [React, Vite, Tailwind CSS, jsPDF]

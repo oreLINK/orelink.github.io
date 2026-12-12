@@ -1,14 +1,18 @@
 ---
-titre: Bluebird
-resume: Les chances de neige, créneau par créneau et station par station, dans les Pyrénées, recalculées toutes les 6 heures.
-date: 2026-10
+tuile:
+  titre: "Bluebird"
+  resume: "Les chances de neige, station par station, dans les Pyrénées."
+fiche:
+  titre: "Bluebird, les chances de neige dans les Pyrénées"
+  resume: "Pour chaque station des Pyrénées, la probabilité qu'il neige, créneau par créneau, et celle de trouver de la poudreuse sur les pistes ou hors-piste. Les stations sont classées comme sur une page de paris sportifs, et tout est recalculé toutes les 6 heures."
+debut: 2026-10
 statut: en-ligne
-role: Projet personnel
 lien: https://orelink.github.io/bluebird/
 depot: https://github.com/oreLINK/bluebird
 stack: [Python, Parquet, Svelte, Vite, GitHub Actions, Open-Meteo]
 ordre: 2
 couleur: "#2F7FE0"
+logo: logos/projets/projet-7.svg
 ---
 
 ## Quelle était la situation au départ ?

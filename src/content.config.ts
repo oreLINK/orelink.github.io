@@ -90,50 +90,56 @@ const benevolat = defineCollection({
 });
 
 // ── Projets : un dossier par projet, src/content/projets/projet-<n>/ ─────────────────────────
-// fr.md porte l'en-tête complet et le texte ; en.md (facultatif) seulement les textes traduits
-// (titre, résumé, rôle, technologies) et le texte. L'en-tête remplit la tuile de la section Projets ;
-// le corps est la fiche « comment je l'ai réalisé », qui s'ouvre par-dessus la page au clic sur la
-// tuile (adresse : /#projet-<n>, le nom du dossier, aussi son id dans param.json).
-// Son cadre sert aux filtres de la section : `experience` (id de src/data/experiences.json) pour un
-// projet pro, `formation` (id de src/data/formations.json) pour un projet d'études, aucun des deux
-// pour un projet perso. Un id inconnu fait échouer le build (src/lib/projets.ts).
+// Dans la section Projets, chaque projet a sa tuile projet ; un clic dessus ouvre sa fiche projet,
+// par-dessus la page (adresse : /#projet-<n>, le nom du dossier, aussi son id dans param.json).
+// fr.md porte l'en-tête complet et le corps de la fiche ; en.md (facultatif) seulement les textes
+// traduits (tuile, fiche, technologies) et le corps. Chacune a son titre et son résumé : courts pour
+// la tuile, plus longs pour la fiche.
+// Son cadre sert aux filtres de la section et au type affiché dans la fiche : `experience` (id de
+// src/data/experiences.json) pour un projet pro, `formation` (id de src/data/formations.json) pour un
+// projet d'études, aucun des deux pour un projet perso. Un id inconnu fait échouer le build, comme un
+// projet publié sans logo (src/lib/projets.ts).
 const dossier = ({ entry }: { entry: string }) => entry.split('/')[0];
+const textesProjet = z.object({ titre: z.string(), resume: z.string() }).strict();
 
 const projets = defineCollection({
   loader: glob({ pattern: '*/fr.md', base: './src/content/projets', generateId: dossier }),
   schema: z
     .object({
-      titre: z.string(),
-      resume: z.string(),
-      date: date, // début du projet
-      statut: z.enum(['en-ligne', 'en-cours', 'archive']),
-      role: z.string().optional(),
+      tuile: textesProjet, // court : la tuile projet
+      fiche: textesProjet, // plus long : la fiche projet
+      debut: date,
+      fin: date.optional(), // absente : « aujourd'hui », projet en cours
+      statut: z.enum(['en-ligne', 'en-cours', 'termine']),
       lien: lien, // le projet en ligne
       depot: lien, // le code source
       stack: z.array(z.string()).default([]),
       ordre: z.number().optional(), // pour forcer l'ordre d'affichage (le plus petit d'abord)
-      couleur: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Couleur attendue : #RRGGBB').optional(), // pastille de la carte
+      logo: image, // fichier dans public/ (ex. "logos/projets/projet-3.svg"), carré ; obligatoire une fois publié
+      couleur: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Couleur attendue : #RRGGBB').optional(), // pastille sans logo
       experience: z.string().optional(), // projet pro : l'entreprise
       formation: z.string().optional(), // projet d'études : le diplôme
     })
-    .refine((p) => !(p.experience && p.formation), 'Un projet a un seul cadre : experience ou formation, pas les deux'),
+    .strict()
+    .refine((p) => !(p.experience && p.formation), 'Un projet a un seul cadre : experience ou formation, pas les deux')
+    .refine((p) => !p.fin || p.fin >= p.debut, { message: 'La fin précède le début', path: ['fin'] }),
 });
 
 const projetsEn = defineCollection({
   loader: glob({ pattern: '*/en.md', base: './src/content/projets', generateId: dossier }),
   schema: z
     .object({
-      titre: z.string(),
-      resume: z.string(),
-      role: z.string().optional(),
+      tuile: textesProjet,
+      fiche: textesProjet,
       stack: z.array(z.string()).optional(), // remplace la liste française en entier
     })
     .strict(), // un champ inconnu fait échouer le build, comme dans src/data/en/
 });
 
-// ── Mentions légales et confidentialité : une page par langue, src/content/legal/<langue>.md ────
-// Une tuile par partie `##`, comme les fiches projet (src/lib/tuiles.ts). Le fichier de chaque
-// langue du site est obligatoire (src/vues/Legal.astro).
+// ── Mentions légales et confidentialité : src/content/legal/<langue>.md ───────────────────────
+// Elles s'ouvrent par-dessus la page, comme une fiche projet, depuis la balance du pied de page
+// (src/components/Legal.astro). Une tuile par partie `##` (src/lib/tuiles.ts). Le fichier de chaque
+// langue du site est obligatoire.
 const legal = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/legal' }),
   schema: z.object({ titre: z.string(), description: z.string() }).strict(),

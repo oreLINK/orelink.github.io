@@ -25,12 +25,13 @@
       "local": true, "deploye": true,
       "elements": [
         { "id": "projet-1", "local": true, "deploye": true },
-        { "id": "projet-2", "local": true, "deploye": false },
-        { "id": "projet-3", "local": true, "deploye": false },
-        { "id": "projet-4", "local": true, "deploye": false },
-        { "id": "projet-5", "local": true, "deploye": false },
-        { "id": "projet-6", "local": true, "deploye": false },
-        { "id": "projet-7", "local": true, "deploye": false }
+        { "id": "projet-2", "local": false, "deploye": false },
+        { "id": "projet-3", "local": false, "deploye": false },
+        { "id": "projet-4", "local": false, "deploye": false },
+        { "id": "projet-5", "local": false, "deploye": false },
+        { "id": "projet-6", "local": false, "deploye": false },
+        { "id": "projet-7", "local": false, "deploye": false },
+        { "id": "projet-8", "local": true, "deploye": true }
       ]
     },
     "formation": {

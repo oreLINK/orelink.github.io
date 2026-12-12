@@ -1,7 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { ordre, plusRecentsDabord } from './dates';
 import { liste } from './contenu';
-import { elementAffiche, reglages } from './reglages';
+import { elementAffiche, parametres, reglages } from './reglages';
 import type { Langue } from './i18n';
 
 type Textes = ReturnType<typeof reglages>['t'];
@@ -19,7 +19,9 @@ export interface Projet {
 /**
  * Vérifie tous les projets, affichés ou non, même quand la section est coupée (appelée par la page
  * d'accueil à chaque build, comme verifierParametres de contenu.ts pour leurs id). Font échouer le
- * build : un en.md sans fr.md à côté, une `experience` ou une `formation` inconnue.
+ * build : un en.md sans fr.md à côté, une `experience` ou une `formation` inconnue, un projet publié
+ * (deploye dans param.json) sans logo. Un fichier de logo introuvable fait échouer le rendu de sa
+ * tuile (LogoProjet.astro).
  */
 export async function verifierProjets() {
   const fr = await getCollection('projets');
@@ -30,6 +32,9 @@ export async function verifierProjets() {
   for (const p of fr) {
     const { cadre, lieu } = cadreDe(p);
     if (lieu && !ids[cadre].includes(lieu)) throw new Error(`Projet src/content/projets/${p.id}/fr.md : ${cadre} « ${lieu} » n'existe pas dans src/data/${cadre}s.json`);
+    const { logo } = p.data;
+    const publie = parametres.sections.projets.elements.find((e) => e.id === p.id)?.deploye;
+    if (publie && !logo) throw new Error(`Projet src/content/projets/${p.id}/fr.md : un projet publié a un logo (champ logo, ex. logos/projets/${p.id}.svg)`);
   }
 }
 
@@ -56,14 +61,14 @@ export const statuts = (t: Textes) =>
   ({
     'en-ligne': { mot: t.statuts['en-ligne'], ton: 'ok' },
     'en-cours': { mot: t.statuts['en-cours'], ton: 'soon' },
-    archive: { mot: t.statuts.archive, ton: 'none' },
+    termine: { mot: t.statuts.termine, ton: 'none' },
   }) as const;
 
 /** `ordre` d'abord (le plus petit en tête), puis du plus récent au plus ancien. */
 function trierProjets(projets: Projet[]): Projet[] {
   return [...projets].sort(
     (a, b) =>
-      (a.data.ordre ?? Infinity) - (b.data.ordre ?? Infinity) || ordre(b.data.date) - ordre(a.data.date),
+      (a.data.ordre ?? Infinity) - (b.data.ordre ?? Infinity) || ordre(b.data.debut) - ordre(a.data.debut),
   );
 }
 
@@ -75,6 +80,8 @@ function trierProjets(projets: Projet[]): Projet[] {
 
 export const CADRES = ['experience', 'formation', 'perso'] as const;
 export type Cadre = (typeof CADRES)[number];
+/** L'icône de chaque cadre, dans les filtres et dans la fiche (src/components/Icons.astro). */
+export const ICONES_CADRES: Record<Cadre, string> = { experience: 'briefcase', formation: 'cap', perso: 'heart' };
 
 /** Le cadre d'un projet et, pour un projet pro ou d'études, l'id de l'entreprise ou du diplôme. */
 export function cadreDe(projet: Pick<Projet, 'data'>): { cadre: Cadre; lieu?: string } {
@@ -90,16 +97,29 @@ export interface Filtre {
   logo?: string;
 }
 
-/** Les filtres de niveau 1, chacun avec ses filtres de niveau 2 ; vide s'il n'y a pas de quoi filtrer. */
-export async function filtresProjets(projets: Projet[], langue: Langue): Promise<(Filtre & { id: Cadre; sousFiltres: Filtre[] })[]> {
-  const { t } = reglages(langue);
+/** Entreprises et diplômes du CV montrés, du plus récent au plus ancien, avec leur nom court. */
+async function lieuxDuCv(langue: Langue): Promise<Record<Cadre, Filtre[]>> {
   const experiences = plusRecentsDabord(await liste('experiences', langue), (e) => plusRecentsDabord(e.postes, (p) => p.debut)[0].debut);
   const formations = plusRecentsDabord(await liste('formations', langue), (f) => f.fin ?? f.debut);
-  const lieux: Record<Cadre, Filtre[]> = {
+  return {
     experience: experiences.map((e) => ({ id: e.id, nom: e.nomCourt ?? e.entreprise, logo: e.logo })),
     formation: formations.map((f) => ({ id: f.id, nom: f.nomCourt ?? [f.diplome, f.domaine].filter(Boolean).join(' '), logo: f.logo })),
     perso: [],
   };
+}
+
+/** Le type d'un projet pour sa fiche, en pastilles comme les filtres : le cadre (« Professionnel »,
+ *  « Académique », « Personnel ») puis, s'il y en a un, l'entreprise ou le diplôme, avec son logo. */
+export async function typeDe(projet: Pick<Projet, 'data'>, langue: Langue): Promise<{ cadre: Cadre; nom: string; lieu?: Filtre }> {
+  const { t } = reglages(langue);
+  const { cadre, lieu } = cadreDe(projet);
+  return { cadre, nom: t.cadres[cadre], lieu: lieu ? (await lieuxDuCv(langue))[cadre].find((l) => l.id === lieu) : undefined };
+}
+
+/** Les filtres de niveau 1, chacun avec ses filtres de niveau 2 ; vide s'il n'y a pas de quoi filtrer. */
+export async function filtresProjets(projets: Projet[], langue: Langue): Promise<(Filtre & { id: Cadre; sousFiltres: Filtre[] })[]> {
+  const { t } = reglages(langue);
+  const lieux = await lieuxDuCv(langue);
   const cadres = projets.map(cadreDe); // ids vérifiés par verifierProjets
   const niveau1 = CADRES.filter((c) => cadres.some((x) => x.cadre === c)).map((c) => {
     const sousFiltres = lieux[c].filter((l) => cadres.some((x) => x.cadre === c && x.lieu === l.id));

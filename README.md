@@ -78,7 +78,7 @@ Everything on the page comes from these files; the code never needs to change.
 | `src/data/certifications.json` | Certifications |
 | `src/data/benevolat.json` | Volunteering |
 | `src/content/projets/projet-<n>/` | Projects: one folder per project, `fr.md`, optional `en.md` |
-| `src/content/legal/` | Legal notice and privacy page (`/legal/`, scales button in the footer), `fr.md` and `en.md` |
+| `src/content/legal/` | Legal notice and privacy, `fr.md` and `en.md`: opens on top of the page from the scales button in the footer (`/#legal`) |
 | `src/data/en/*.json` | English translation (text only) |
 
 To add an entry, add an object to the relevant array, with the next free number as its `id`
@@ -163,14 +163,28 @@ ongoing position or commitment, use `"fin": null`: the page shows "Present" and 
 **Logos**: optional `logo` field, a path inside `public/` (e.g. `"logos/acme.png"`) or a URL.
 Square images work best (400 × 400). Without a logo, initials are shown.
 
-**Projects**: a `src/content/projets/projet-<n>/fr.md` file creates a tile in the Projects section
-(two per row, one on phones, collapsed behind "Show all" like the other sections) **and** its
-overview, which opens on top of the page when the tile is clicked (address `/#projet-<n>`).
+**Projects**: a `src/content/projets/projet-<n>/fr.md` file creates a **project tile** in the
+Projects section (two per row, one on phones, collapsed behind "Show all" like the other sections)
+**and** its **project overview** (*fiche projet*), which opens on top of the page when the tile is
+clicked (address `/#projet-<n>`). Each has its own title and summary: short ones in `tuile`, longer
+ones in `fiche`. The tile shows the logo, short title and summary; the overview shows the long title
+and summary, then the status, the period (`debut` – `fin`, or "Present" without `fin`), the type
+(*Professionnel*, *Académique* or *Personnel*, with the company or degree) and the technologies.
 The "View project" and "Source code" buttons appear only when `lien` and `depot` are set:
 leave `depot` out for a private repository.
 
+**Project logos**: a square image in `public/logos/projets/`, named after the project id
+(`projet-3.svg`), set in the `logo` field. A project published on the live site (`deploye` in
+`param.json`) must have one, or the build fails; until then, a badge with its color and initial
+stands in.
+
 Which projects are shown is set in `param.json` → `sections.projets.elements` (see above): a
 hidden project has no tile, no overview and no filter.
+
+**Adding a project with Claude Code**: type `/add-project` followed by what you know about it
+(name, repository, dates, what it does…). The skill (`.claude/skills/add-project/SKILL.md`) picks the
+next id, asks for what is missing, writes `fr.md` and `en.md`, adds the logo and the `param.json`
+line (visible locally, not yet published), then runs the build.
 
 **Project filters**: two levels above the tiles. Level 1 is the setting of the project:
 *Professionnel*, *Académique* or *Personnel*. Level 2 is the company or the degree, taken from
@@ -184,16 +198,21 @@ field in `experiences.json` / `formations.json` (translatable in `src/data/en/`)
 
 ```yaml
 ---
-titre: Terminus
-resume: One or two sentences.
-date: 2026-09                 # project start
-statut: en-ligne              # en-ligne | en-cours | archive
-role: Side project
+tuile:                        # the project tile: short
+  titre: Terminus
+  resume: One sentence.
+fiche:                        # the project overview: longer
+  titre: Terminus, le dernier tram pour rentrer
+  resume: Two or three sentences.
+debut: 2026-09
+fin: 2026-11                  # optional: without it, the period reads "– Present"
+statut: en-ligne              # en-ligne | en-cours | termine
 lien: https://…               # live project (optional)
 depot: https://github.com/…   # source code (optional)
 stack: [HTML, CSS]
 ordre: 1                      # optional: forces the order (lowest first)
-couleur: "#E8962E"            # optional: badge color
+logo: logos/projets/projet-5.svg  # required once published
+couleur: "#E8962E"            # optional: badge color while there is no logo
 experience: experience-4      # optional: professional project (or formation: formation-5)
 ---
 
@@ -232,8 +251,8 @@ logos, links…) comes from the French file with the same name.
 - Lists without an `id` (positions within a company, profile languages) follow the French
   order; plain text lists (skills) are replaced as a whole.
 - A missing field stays in French; an unknown field or `id` fails the build.
-- Projects are translated with an `en.md` next to `fr.md`, holding only `titre`, `resume`,
-  `role`, optionally `stack` (replaced as a whole), and the English text. Everything else (dates,
+- Projects are translated with an `en.md` next to `fr.md`, holding only `tuile` and `fiche` (each
+  with `titre` and `resume`), optionally `stack` (replaced as a whole), and the English text. Everything else (dates,
   links, status, color, setting) comes from `fr.md`. Without `en.md`, the English page shows the
   French text with a notice. An unknown field in `en.md` or an `en.md` without `fr.md` fails the
   build. In the timeline layout, "Avant / Pendant / Après" become "Before / During / After".

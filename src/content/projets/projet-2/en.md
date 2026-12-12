@@ -1,7 +1,10 @@
 ---
-titre: Actual Expenses Simulator
-resume: Work out your actual employment expenses and compare them with France's flat 10% deduction, without any data leaving the browser.
-role: Side project
+tuile:
+  titre: "Actual expenses"
+  resume: "Find out whether deducting your actual expenses beats France's flat 10% deduction, without any data leaving the browser."
+fiche:
+  titre: "Actual Expenses Simulator"
+  resume: "Work out your actual employment expenses and compare them with France's flat 10% deduction, for 2025 income. One question at a time, three scenarios compared and a full PDF to download, without any data leaving the browser."
 ---
 
 ## What was the starting point?
