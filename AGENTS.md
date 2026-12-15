@@ -45,7 +45,7 @@ ordinateur **et** à ~390 px de large (pas de défilement horizontal).
 | `src/lib/reglages.ts` | Schémas de `site.json`, `profil.json`, `param.json` ; `reglages(langue)` → `{ site, profil, t }` ; `parametres`, `affichage`, `elementAffiche()`. |
 | `src/lib/i18n.ts` | Langues, `langueDe(Astro.url)`, pose des traductions sur le français. |
 | `src/lib/contenu.ts` | `liste(nom, langue)` : une liste de `src/data/` traduite. |
-| `src/lib/dates.ts` | Dates « AAAA-MM », périodes et durées, en fr et en en. |
+| `src/lib/dates.ts` | Dates « AAAA-MM » (« AAAA-MM-JJ » pour les projets, affichées au mois), périodes et durées, en fr et en en. |
 | `src/lib/badge.ts` | Badge « Made by ore_link » : son CSS, son HTML et sa version SVG, par thème, avec ou sans café. |
 | `src/lib/tuiles.ts` | Plugin rehype : sur les fiches projet, une tuile de verre par intertitre `##` (les cinq questions, voir README). |
 | `src/lib/paths.ts` | `url(chemin, langue)` pour les liens internes, `asset(chemin)` pour `public/`. |
@@ -54,7 +54,8 @@ ordinateur **et** à ~390 px de large (pas de défilement horizontal).
 | `src/components/sections/` | Une section de l'accueil par fichier. |
 | `src/layouts/Base.astro` | `<head>`, scripts d'avant-rendu (thème, habillage), haut de page, pied de page. |
 | `src/components/sections/` + `TuileProjet`, `FicheProjet`, `LogoProjet`, `FiltresProjets` | La section Projets : filtres à deux niveaux, une **tuile projet** par projet (deux par ligne : logo, titre et résumé courts), qui ouvre sa **fiche projet** en `<dialog>` (titre et résumé longs, statut, période, type, technologies, puis le corps). Les fiches sont rangées après la liste. |
-| `src/lib/projets.ts` | Tri, statuts et filtres des projets : cadre (`experience` / `formation` / perso, d'après l'en-tête du projet) puis entreprise ou diplôme, tirés du CV ; un id inconnu fait échouer le build. |
+| `sections/ALaUne.astro` + `TuileALaUne` | Le **projet à la une** (`param.json → projetALaUne`, un seul id, vide = pas de section) : une tuile pleine largeur, mise en valeur, avec le titre et le résumé longs et le statut, qui ouvre la même fiche que sa tuile projet. |
+| `src/lib/projets.ts` | Tri, statuts et filtres des projets : cadre (`experience` / `formation` / `associatif` / perso, d'après l'en-tête du projet) puis entreprise ou diplôme, tirés du CV ; un id inconnu fait échouer le build. |
 | `src/scripts/ui.ts` | Tout le JS navigateur : thème, menu des langues, replis « Voir plus », bulles, filtres et fiches des projets (ouverture depuis la tuile, adresse, Retour), mesure d'audience après consentement, liens externes, feux d'artifice du Nouvel An. |
 | `src/styles/tokens.css` | Jetons de design (couleurs clair/sombre, verre, rayons). |
 | `src/styles/global.css` | Mise en page et composants. |

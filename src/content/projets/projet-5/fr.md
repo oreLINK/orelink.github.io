@@ -3,14 +3,13 @@ tuile:
   titre: "Terminus"
   resume: "Le dernier tram pour rentrer chez soi, à Bordeaux Métropole, en compte à rebours."
 fiche:
-  titre: "Terminus, le dernier tram pour rentrer"
+  titre: "Terminus, planifier son retour avec le dernier tram"
   resume: "Le soir, à Bordeaux Métropole, Terminus répond à une seule question : à quelle heure partir pour attraper le dernier tram ? Il part de la destination, remonte le temps et affiche un compte à rebours jusqu'au départ, avec le chemin à prendre."
-debut: 2026-09
+debut: 2026-09-27
 statut: en-ligne
 lien: https://orelink.github.io/terminus/
 depot: https://github.com/oreLINK/terminus
 stack: [HTML, CSS, JavaScript, Leaflet, GitHub Actions]
-ordre: 1
 couleur: "#E8962E"
 logo: logos/projets/projet-5.svg
 ---

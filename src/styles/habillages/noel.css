@@ -2,6 +2,7 @@
    nuit. La neige a de la profondeur : petits flocons au loin, gros flocons flous au premier plan,
    cristaux à six branches qui tournoient (Noel.astro). */
 
+:root[data-habillage="noel"] { --une-2: #15803D; --une-3: #EAB308; } /* aurore du projet à la une */
 :root[data-habillage="noel"] { --light: #FFF7EE; --shade-1: #F1CDCA; --shade-2: #CFE6D3; --flake: rgb(148 163 184 / 0.55); --crystal: rgb(120 140 165 / 0.6); }
 @media (prefers-color-scheme: dark) {
   :root[data-habillage="noel"]:not([data-theme="light"]) { --light: #2D1818; --shade-1: #321515; --shade-2: #12291C; --flake: rgb(241 245 249 / 0.6); --crystal: rgb(241 245 249 / 0.55); }

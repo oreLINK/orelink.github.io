@@ -1,6 +1,6 @@
 ---
 tuile:
-  titre: "Automated BI KPIs"
+  titre: "Automated KPI reporting"
   resume: "Databricks pipelines that automate the KPIs of a global animal health group."
 fiche:
   titre: "Standardization and automation of BI metrics"
@@ -9,7 +9,7 @@ fiche:
 
 ## What was the starting point?
 
-For a **global animal health group**, a Thélio client, performance metrics had to be **aligned with the group's strategic objectives**.
+For a **global animal health group**, performance metrics had to be **aligned with the group's strategic objectives**.
 
 The data came from **JD Edwards (JDE)** and other sources, and business teams spent time **extracting it by hand**.
 

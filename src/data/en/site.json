@@ -6,6 +6,7 @@
 
   "sections": [
     { "id": "experience", "titre": "Experience" },
+    { "id": "a-la-une", "titre": "Featured project" },
     { "id": "projets", "titre": "Projects" },
     { "id": "formation", "titre": "Education" },
     { "id": "certifications", "titre": "Certifications" },
@@ -29,7 +30,7 @@
     "projetNonTraduit": "This project is only available in French.",
     "filtrerProjets": "Filter projects",
     "retirerFiltre": "Remove filter",
-    "cadres": { "experience": "Professional", "formation": "Academic", "perso": "Personal" },
+    "cadres": { "experience": "Professional", "formation": "Academic", "associatif": "Non-profit", "perso": "Personal" },
     "voirLeProjet": "View project",
     "codeSource": "Source code",
     "statut": "Status",

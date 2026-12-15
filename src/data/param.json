@@ -10,6 +10,8 @@
     "local": false, "deploye": true
   },
 
+  "projetALaUne": "",
+
   "sections": {
     "experience": {
       "local": true, "deploye": true,
@@ -25,13 +27,29 @@
       "local": true, "deploye": true,
       "elements": [
         { "id": "projet-1", "local": true, "deploye": true },
-        { "id": "projet-2", "local": false, "deploye": false },
-        { "id": "projet-3", "local": false, "deploye": false },
-        { "id": "projet-4", "local": false, "deploye": false },
-        { "id": "projet-5", "local": false, "deploye": false },
-        { "id": "projet-6", "local": false, "deploye": false },
-        { "id": "projet-7", "local": false, "deploye": false },
-        { "id": "projet-8", "local": true, "deploye": true }
+        { "id": "projet-2", "local": true, "deploye": false },
+        { "id": "projet-3", "local": true, "deploye": false },
+        { "id": "projet-4", "local": true, "deploye": false },
+        { "id": "projet-5", "local": true, "deploye": false },
+        { "id": "projet-6", "local": true, "deploye": false },
+        { "id": "projet-7", "local": true, "deploye": false },
+        { "id": "projet-8", "local": true, "deploye": true },
+        { "id": "projet-9", "local": true, "deploye": true },
+        { "id": "projet-10", "local": true, "deploye": true },
+        { "id": "projet-11", "local": true, "deploye": true },
+        { "id": "projet-12", "local": true, "deploye": true },
+        { "id": "projet-13", "local": true, "deploye": true },
+        { "id": "projet-14", "local": true, "deploye": true },
+        { "id": "projet-15", "local": true, "deploye": true },
+        { "id": "projet-16", "local": true, "deploye": true },
+        { "id": "projet-17", "local": true, "deploye": true },
+        { "id": "projet-18", "local": true, "deploye": true },
+        { "id": "projet-19", "local": true, "deploye": true },
+        { "id": "projet-20", "local": true, "deploye": true },
+        { "id": "projet-21", "local": true, "deploye": true },
+        { "id": "projet-22", "local": true, "deploye": true },
+        { "id": "projet-23", "local": true, "deploye": true },
+        { "id": "projet-24", "local": true, "deploye": true }
       ]
     },
     "formation": {

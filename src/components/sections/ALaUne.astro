@@ -1,0 +1,30 @@
+---
+// Projet à la une : un seul projet, choisi dans src/data/param.json → projetALaUne, mis en avant dans
+// une tuile pleine largeur (TuileALaUne.astro). Sans projet choisi, ou si ce projet n'est pas montré,
+// pas de section (affichage['a-la-une'], reglages.ts). Sa fiche est celle de la section Projets ; elle
+// n'est rendue ici que si la section Projets est coupée, pour n'exister qu'une fois dans la page.
+import SectionHead from '../SectionHead.astro';
+import TuileALaUne from '../TuileALaUne.astro';
+import FicheProjet from '../FicheProjet.astro';
+import { projetALaUne } from '../../lib/projets';
+import { affichage } from '../../lib/reglages';
+import { langueDe } from '../../lib/i18n';
+
+interface Props {
+  titre: string;
+}
+const { titre } = Astro.props;
+const projet = await projetALaUne(langueDe(Astro.url));
+---
+
+{
+  projet && (
+    <section class="section" id="a-la-une" aria-labelledby="titre-a-la-une">
+      <SectionHead id="a-la-une" titre={titre} />
+      <div class="reveal">
+        <TuileALaUne projet={projet} />
+      </div>
+      {!affichage.projets && <FicheProjet projet={projet} />}
+    </section>
+  )
+}

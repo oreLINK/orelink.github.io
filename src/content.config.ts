@@ -9,6 +9,16 @@ const date = z
   .string()
   .regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/, 'Format attendu : AAAA-MM (ex. 2024-03) ou AAAA');
 
+// Date d'un projet : « AAAA-MM-JJ » (ex. 2026-09-27), le 1er du mois si le jour n'est pas connu. Le
+// jour ne sert qu'à trier les projets ; la fiche n'affiche que le mois. Sans guillemets, YAML lit
+// « 2026-09-27 » comme une date : on la remet en texte.
+const jour = z.preprocess(
+  (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v),
+  z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Format attendu : AAAA-MM-JJ (ex. 2026-09-27 ; le 1er du mois si le jour est inconnu)'),
+);
+
 // Chemin d'une image dans public/ (ex. "logos/acme.png") ou URL complète.
 const image = z.string().optional();
 const lien = z.string().url().optional();
@@ -97,7 +107,8 @@ const benevolat = defineCollection({
 // la tuile, plus longs pour la fiche.
 // Son cadre sert aux filtres de la section et au type affiché dans la fiche : `experience` (id de
 // src/data/experiences.json) pour un projet pro, `formation` (id de src/data/formations.json) pour un
-// projet d'études, aucun des deux pour un projet perso. Un id inconnu fait échouer le build, comme un
+// projet d'études, `associatif: true` pour un projet mené pour une association, aucun des trois pour
+// un projet perso. Un id inconnu fait échouer le build, comme un
 // projet publié sans logo (src/lib/projets.ts).
 const dossier = ({ entry }: { entry: string }) => entry.split('/')[0];
 const textesProjet = z.object({ titre: z.string(), resume: z.string() }).strict();
@@ -108,20 +119,20 @@ const projets = defineCollection({
     .object({
       tuile: textesProjet, // court : la tuile projet
       fiche: textesProjet, // plus long : la fiche projet
-      debut: date,
-      fin: date.optional(), // absente : « aujourd'hui », projet en cours
+      debut: jour,
+      fin: jour.optional(), // absente : « aujourd'hui », projet en cours
       statut: z.enum(['en-ligne', 'en-cours', 'termine']),
       lien: lien, // le projet en ligne
       depot: lien, // le code source
       stack: z.array(z.string()).default([]),
-      ordre: z.number().optional(), // pour forcer l'ordre d'affichage (le plus petit d'abord)
       logo: image, // fichier dans public/ (ex. "logos/projets/projet-3.svg"), carré ; obligatoire une fois publié
       couleur: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Couleur attendue : #RRGGBB').optional(), // pastille sans logo
       experience: z.string().optional(), // projet pro : l'entreprise
       formation: z.string().optional(), // projet d'études : le diplôme
+      associatif: z.literal(true).optional(), // projet associatif : pas de lieu, comme un projet perso
     })
     .strict()
-    .refine((p) => !(p.experience && p.formation), 'Un projet a un seul cadre : experience ou formation, pas les deux')
+    .refine((p) => [p.experience, p.formation, p.associatif].filter(Boolean).length <= 1, 'Un projet a un seul cadre : experience, formation ou associatif, pas plusieurs')
     .refine((p) => !p.fin || p.fin >= p.debut, { message: 'La fin précède le début', path: ['fin'] }),
 });
 

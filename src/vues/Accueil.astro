@@ -9,6 +9,7 @@ import Brand from '../components/Brand.astro';
 import OrgMark from '../components/OrgMark.astro';
 import Drapeau from '../components/Drapeau.astro';
 import Experience from '../components/sections/Experience.astro';
+import ALaUne from '../components/sections/ALaUne.astro';
 import Projets from '../components/sections/Projets.astro';
 import Formation from '../components/sections/Formation.astro';
 import Certifications from '../components/sections/Certifications.astro';
@@ -24,7 +25,7 @@ const { site, profil, t } = reglages(langueDe(Astro.url));
 await verifierParametres();
 await verifierProjets();
 
-const SECTIONS = { experience: Experience, projets: Projets, formation: Formation, certifications: Certifications, benevolat: Benevolat };
+const SECTIONS = { experience: Experience, 'a-la-une': ALaUne, projets: Projets, formation: Formation, certifications: Certifications, benevolat: Benevolat };
 const sections = site.sections.filter((s) => affichage[s.id]);
 
 const l = profil.liens;

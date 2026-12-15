@@ -1,6 +1,7 @@
 /* Habillage Automne (voir THEMES.md) : feuilles qui tombent le jour ; la nuit, lune rousse,
    brume qui dérive et quelques feuilles sombres. */
 
+:root[data-habillage="automne"] { --une-2: #EA580C; --une-3: #CA8A04; } /* aurore du projet à la une */
 :root[data-habillage="automne"] { --light: #FFEEDB; --shade-1: #EFCB9E; --shade-2: #EAC2CD; }
 @media (prefers-color-scheme: dark) {
   :root[data-habillage="automne"]:not([data-theme="light"]) { --light: #2E1E18; --shade-1: #321E0F; --shade-2: #2E1421; }

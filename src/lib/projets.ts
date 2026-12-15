@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { ordre, plusRecentsDabord } from './dates';
+import { plusRecentsDabord } from './dates';
 import { liste } from './contenu';
 import { elementAffiche, parametres, reglages } from './reglages';
 import type { Langue } from './i18n';
@@ -20,7 +20,7 @@ export interface Projet {
  * Vérifie tous les projets, affichés ou non, même quand la section est coupée (appelée par la page
  * d'accueil à chaque build, comme verifierParametres de contenu.ts pour leurs id). Font échouer le
  * build : un en.md sans fr.md à côté, une `experience` ou une `formation` inconnue, un projet publié
- * (deploye dans param.json) sans logo. Un fichier de logo introuvable fait échouer le rendu de sa
+ * (deploye dans param.json) sans logo, un projet à la une (param.json → projetALaUne) qui n'existe pas. Un fichier de logo introuvable fait échouer le rendu de sa
  * tuile (LogoProjet.astro).
  */
 export async function verifierProjets() {
@@ -28,7 +28,9 @@ export async function verifierProjets() {
   const en = await getCollection('projetsEn');
   const orphelin = en.find((e) => !fr.some((f) => f.id === e.id));
   if (orphelin) throw new Error(`src/content/projets/${orphelin.id}/en.md n'a pas de fr.md à côté`);
-  const ids = { experience: (await getCollection('experiences')).map((e) => e.id), formation: (await getCollection('formations')).map((f) => f.id), perso: [] as string[] };
+  const { projetALaUne } = parametres;
+  if (projetALaUne && !fr.some((p) => p.id === projetALaUne)) throw new Error(`Réglage invalide dans src/data/param.json → projetALaUne : « ${projetALaUne} » n'existe pas dans src/content/projets/`);
+  const ids = { experience: (await getCollection('experiences')).map((e) => e.id), formation: (await getCollection('formations')).map((f) => f.id), associatif: [] as string[], perso: [] as string[] };
   for (const p of fr) {
     const { cadre, lieu } = cadreDe(p);
     if (lieu && !ids[cadre].includes(lieu)) throw new Error(`Projet src/content/projets/${p.id}/fr.md : ${cadre} « ${lieu} » n'existe pas dans src/data/${cadre}s.json`);
@@ -55,6 +57,12 @@ export async function projets(langue: Langue): Promise<Projet[]> {
   );
 }
 
+/** Le projet à la une dans une langue (param.json → projetALaUne), s'il y en a un et qu'il est montré. */
+export async function projetALaUne(langue: Langue): Promise<Projet | undefined> {
+  const id = parametres.projetALaUne;
+  return id ? (await projets(langue)).find((p) => p.id === id) : undefined;
+}
+
 // L'état d'un projet se lit par un mot (dans site.json → textes) et une forme ; la couleur ne fait
 // que l'accompagner.
 export const statuts = (t: Textes) =>
@@ -64,30 +72,28 @@ export const statuts = (t: Textes) =>
     termine: { mot: t.statuts.termine, ton: 'none' },
   }) as const;
 
-/** `ordre` d'abord (le plus petit en tête), puis du plus récent au plus ancien. */
+/** Du plus récent au plus ancien, d'après la date de début (« AAAA-MM-JJ », qui se compare telle quelle). */
 function trierProjets(projets: Projet[]): Projet[] {
-  return [...projets].sort(
-    (a, b) =>
-      (a.data.ordre ?? Infinity) - (b.data.ordre ?? Infinity) || ordre(b.data.debut) - ordre(a.data.debut),
-  );
+  return [...projets].sort((a, b) => b.data.debut.localeCompare(a.data.debut));
 }
 
 // ---------- Filtres de la section Projets ----------
-// Deux niveaux, comme dans Bluebird : le cadre du projet (pro, études, perso), puis l'entreprise ou
-// le diplôme, tirés du CV (noms, logos, traductions et ordre : du plus récent au plus ancien).
+// Deux niveaux, comme dans Bluebird : le cadre du projet (pro, études, associatif, perso), puis
+// l'entreprise ou le diplôme, tirés du CV (noms, logos, traductions et ordre : du plus récent au plus ancien).
 // Ne sont proposés que les choix qui ont des projets, et un niveau seulement s'il offre au moins
 // deux choix : avec un seul cadre, pas de filtres du tout.
 
-export const CADRES = ['experience', 'formation', 'perso'] as const;
+export const CADRES = ['experience', 'formation', 'associatif', 'perso'] as const;
 export type Cadre = (typeof CADRES)[number];
 /** L'icône de chaque cadre, dans les filtres et dans la fiche (src/components/Icons.astro). */
-export const ICONES_CADRES: Record<Cadre, string> = { experience: 'briefcase', formation: 'cap', perso: 'heart' };
+export const ICONES_CADRES: Record<Cadre, string> = { experience: 'briefcase', formation: 'cap', associatif: 'people', perso: 'heart' };
 
 /** Le cadre d'un projet et, pour un projet pro ou d'études, l'id de l'entreprise ou du diplôme. */
 export function cadreDe(projet: Pick<Projet, 'data'>): { cadre: Cadre; lieu?: string } {
-  const { experience, formation } = projet.data;
+  const { experience, formation, associatif } = projet.data;
   if (experience) return { cadre: 'experience', lieu: experience };
   if (formation) return { cadre: 'formation', lieu: formation };
+  if (associatif) return { cadre: 'associatif' };
   return { cadre: 'perso' };
 }
 
@@ -104,12 +110,14 @@ async function lieuxDuCv(langue: Langue): Promise<Record<Cadre, Filtre[]>> {
   return {
     experience: experiences.map((e) => ({ id: e.id, nom: e.nomCourt ?? e.entreprise, logo: e.logo })),
     formation: formations.map((f) => ({ id: f.id, nom: f.nomCourt ?? [f.diplome, f.domaine].filter(Boolean).join(' '), logo: f.logo })),
+    associatif: [],
     perso: [],
   };
 }
 
 /** Le type d'un projet pour sa fiche, en pastilles comme les filtres : le cadre (« Professionnel »,
- *  « Académique », « Personnel ») puis, s'il y en a un, l'entreprise ou le diplôme, avec son logo. */
+ *  « Académique », « Associatif », « Personnel ») puis, s'il y en a un, l'entreprise ou le diplôme, avec
+ *  son logo. */
 export async function typeDe(projet: Pick<Projet, 'data'>, langue: Langue): Promise<{ cadre: Cadre; nom: string; lieu?: Filtre }> {
   const { t } = reglages(langue);
   const { cadre, lieu } = cadreDe(projet);

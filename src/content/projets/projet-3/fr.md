@@ -3,15 +3,15 @@ tuile:
   titre: "Morseau"
   resume: "Apprendre le code morse, un éclat à la fois, à la lumière d'une lampe de signalisation."
 fiche:
-  titre: "Morseau, le morse à la lumière d'un timonier"
+  titre: "Morseau, apprendre le code morse par la lumière"
   resume: "Un site inspiré de Duolingo pour apprendre le code morse, un éclat à la fois : chaque caractère se lit dans la lumière d'un timonier qui l'émet à la lampe de signalisation. Le moteur morse est séparé de son affichage, pour servir à toutes les sections."
-debut: 2026-07
+debut: 2026-07-28
 statut: en-cours
 lien: https://orelink.github.io/morseau/
 depot: https://github.com/oreLINK/morseau
 stack: [Svelte, TypeScript, Vite]
-ordre: 5
 couleur: "#1F4E8C"
+logo: logos/projets/projet-3.svg
 ---
 
 ## Qu'est-ce que ça fait ?

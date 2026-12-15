@@ -12,6 +12,7 @@
 
   "sections": [
     { "id": "experience", "titre": "Expérience" },
+    { "id": "a-la-une", "titre": "Projet à la une" },
     { "id": "projets", "titre": "Projets" },
     { "id": "formation", "titre": "Formation" },
     { "id": "certifications", "titre": "Certifications" },
@@ -35,7 +36,7 @@
     "projetNonTraduit": "Ce projet n'existe qu'en français.",
     "filtrerProjets": "Filtrer les projets",
     "retirerFiltre": "Retirer le filtre",
-    "cadres": { "experience": "Professionnel", "formation": "Académique", "perso": "Personnel" },
+    "cadres": { "experience": "Professionnel", "formation": "Académique", "associatif": "Associatif", "perso": "Personnel" },
     "voirLeProjet": "Voir le projet",
     "codeSource": "Code source",
     "statut": "Statut",

@@ -1,5 +1,6 @@
 /* Habillage Printemps (voir THEMES.md) : pétales de cerisier le jour, lucioles et étoiles la nuit. */
 
+:root[data-habillage="printemps"] { --une-2: #EC4899; --une-3: #EAB308; } /* aurore du projet à la une */
 :root[data-habillage="printemps"] { --light: #F8FFF4; --shade-1: #D2ECCB; --shade-2: #F5CFDF; }
 @media (prefers-color-scheme: dark) {
   :root[data-habillage="printemps"]:not([data-theme="light"]) { --light: #1C2D21; --shade-1: #16301E; --shade-2: #321A28; }

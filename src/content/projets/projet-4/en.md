@@ -3,7 +3,7 @@ tuile:
   titre: "Pottoka"
   resume: "Learn Basque from French, Duolingo-style, with a pottok pony in a red txapela."
 fiche:
-  titre: "Pottoka, learning Basque the fun way"
+  titre: "Pottoka, a Basque language learning app"
   resume: "Learn Basque (Euskara) from French, Duolingo-style: short lessons, exercises and reading lessons, with Pottoka, the pottok pony in a red txapela. No account, no server, and content kept apart from the code."
 ---
 

@@ -176,7 +176,8 @@ Un habillage, c'est quatre morceaux. Exemple pour `football` :
    - Moins d'éléments sur téléphone : la classe `is-wide` les masque sous 36rem.
 3. **Ses couleurs et animations** dans `src/styles/habillages/football.css`, sur le modèle des
    autres : les jetons du fond (`--light`, `--shade-1`, `--shade-2`) en clair et en sombre
-   sous `:root[data-habillage="football"]`, la règle
+   sous `:root[data-habillage="football"]`, les deux couleurs de l'aurore du projet à la une
+   (`--une-2`, `--une-3`, avec l'accent ; le site les éclaircit en clair et les fonce en sombre), la règle
    `[data-habillage="football"] .decor-football { display: block; }`, puis le style des
    éléments. Mettre les animations dans `@media (prefers-reduced-motion: no-preference)`.
    L'importer en tête de `src/styles/global.css`, avec les autres. Les pièces communes

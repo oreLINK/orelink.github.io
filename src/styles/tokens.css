@@ -16,6 +16,13 @@
   --accent: var(--accent-light, #2F54D4);
   --accent-ink: #FFFFFF;
   --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  /* Projet à la une : les deux couleurs de l'aurore, avec l'accent ; chaque habillage pose les siennes.
+     En clair, elles sont mêlées de blanc ; en sombre, de noir : le texte garde son contraste. */
+  --une-2: #8B5CF6;
+  --une-3: #06B6D4;
+  --aurore: 0.5;
+  --aurore-force: 45%;
+  --aurore-fond: #FFFFFF;
   --ok: #157A55;
   --warn: #A65A0B;
   --idle: #6E7380;
@@ -86,6 +93,9 @@
     --glass-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.35), 0 20px 44px -14px rgb(0 0 0 / 0.7);
     --glass-hover: rgb(255 255 255 / 0.06);
     --scrim: rgb(0 0 0 / 0.42);
+    --aurore: 0.5;
+    --aurore-force: 40%;
+    --aurore-fond: #000000;
     --sheet: rgb(22 25 31 / 0.7);
     --banner: rgb(22 25 31 / 0.9);
   }
@@ -117,6 +127,9 @@
   --glass-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.35), 0 20px 44px -14px rgb(0 0 0 / 0.7);
   --glass-hover: rgb(255 255 255 / 0.06);
   --scrim: rgb(0 0 0 / 0.42);
+  --aurore: 0.5;
+  --aurore-force: 40%;
+  --aurore-fond: #000000;
   --sheet: rgb(22 25 31 / 0.7);
   --banner: rgb(22 25 31 / 0.9);
 }

@@ -4,6 +4,7 @@
    - le jour (apparence claire) : toile d'araignée et son araignée, feuilles d'automne qui tombent ;
    - la nuit (apparence sombre) : lune, étoiles, chauves-souris. */
 
+:root[data-habillage="halloween"] { --une-2: #7C3AED; --une-3: #65A30D; } /* aurore du projet à la une */
 :root[data-habillage="halloween"] {
   --light: #FFF3E6;
   --shade-1: #F7DCC6;

@@ -1,0 +1,55 @@
+---
+// Tuile du projet à la une : une tuile projet en pleine largeur, avec le titre et le résumé longs de la
+// fiche et le statut, sur une aurore aux couleurs de l'habillage (global.css → « Projet à la une »).
+// Comme la tuile projet, elle ouvre la fiche par-dessus la page ; les petits boutons ouvrent le projet
+// en ligne et son code.
+import Icon from './Icon.astro';
+import LogoProjet from './LogoProjet.astro';
+import { statuts, type Projet } from '../lib/projets';
+import { reglages } from '../lib/reglages';
+import { langueDe } from '../lib/i18n';
+
+interface Props {
+  projet: Projet;
+}
+const { projet } = Astro.props;
+const p = projet.data;
+const { fiche } = p;
+const { t } = reglages(langueDe(Astro.url));
+const statut = statuts(t)[p.statut];
+const lang = projet.traduit ? undefined : 'fr'; // projet non traduit, sur la page anglaise
+---
+
+<article class="tile glass project featured">
+  <span class="featured-fx" aria-hidden="true"><i></i><i></i><i></i></span>
+  <div class="featured-main">
+    <LogoProjet projet={projet} grand />
+    <div class="featured-body">
+      <div class="featured-top">
+        <h3 class="project-title" lang={lang}>{fiche.titre}</h3>
+        <span class:list={['badge', `is-${p.statut}`, `tone-${statut.ton}`]}>{statut.mot}</span>
+      </div>
+      <p class="project-text" lang={lang}>{fiche.resume}</p>
+    </div>
+  </div>
+  <div class="project-foot">
+    <a class="project-link" href={`#${projet.id}`} aria-haspopup="dialog" aria-controls={projet.id} data-sheet-open>
+      {t.voirLaFiche}<span class="visually-hidden"> : {fiche.titre}</span>
+      <Icon name="arrow-right" class="icon-sm" />
+    </a>
+    {
+      p.lien && (
+        <a class="icon-btn" href={p.lien} title={t.voirLeProjet}>
+          <Icon name="external" /><span class="visually-hidden">{t.voirLeProjet} {fiche.titre}</span>
+        </a>
+      )
+    }
+    {
+      p.depot && (
+        <a class="icon-btn" href={p.depot} title={t.codeSource}>
+          <Icon name="code" /><span class="visually-hidden">{t.codeSource} : {fiche.titre}</span>
+        </a>
+      )
+    }
+  </div>
+</article>

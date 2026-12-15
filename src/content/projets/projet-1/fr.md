@@ -1,12 +1,12 @@
 ---
 tuile:
-  titre: "Pixel art lumineux"
+  titre: "Mur de pixels interactif"
   resume: "Un mur de pixels lumineux et interactif, exposé avec la SNCF en gare Saint-Jean de Bordeaux."
 fiche:
   titre: "Installation interactive de pixel art lumineux"
   resume: "Conception et réalisation d'un mur de pixels lumineux et interactif, piloté par Arduino, au club Innovation de l'IUT Informatique de Bordeaux. La maquette finale a été exposée avec la SNCF dans le hall Belcier de la gare Saint-Jean, dans le cadre d'un concours de valorisation artistique."
-debut: 2018-02
-fin: 2018-02
+debut: 2018-02-01
+fin: 2018-02-01
 statut: termine
 lien: https://www.laviedurail.com/actualites/bordeaux-saint-jean-concours-photo-valoriser-pixel-art/
 stack: [Arduino, LED RGB, C, C++, Électronique]
