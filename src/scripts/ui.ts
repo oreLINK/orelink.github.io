@@ -418,7 +418,10 @@ if (bandeau) {
 
 const sheets = [...document.querySelectorAll<HTMLDialogElement>('[data-sheet]')];
 if (sheets.length && 'showModal' in HTMLDialogElement.prototype) {
-  const ouvreurDe = (sheet: HTMLDialogElement) => document.querySelector<HTMLAnchorElement>(`[data-sheet-open][href="#${sheet.id}"]`);
+  // Le lien cliqué : une fiche peut s'ouvrir de deux tuiles (celle du projet à la une et la sienne).
+  const ouvreurs = new WeakMap<HTMLDialogElement, HTMLAnchorElement>();
+  const ouvreurDe = (sheet: HTMLDialogElement) =>
+    ouvreurs.get(sheet) ?? document.querySelector<HTMLAnchorElement>(`[data-sheet-open][href="#${sheet.id}"]`);
   // D'où naît la fiche : sa tuile projet, ou le bouton qui l'ouvre.
   const tuileDe = (sheet: HTMLDialogElement) => {
     const ouvreur = ouvreurDe(sheet);
@@ -500,6 +503,7 @@ if (sheets.length && 'showModal' in HTMLDialogElement.prototype) {
       const sheet = parId(lien.hash.slice(1));
       if (!sheet) return;
       e.preventDefault();
+      ouvreurs.set(sheet, lien);
       history.pushState({ fiche: sheet.id }, '', lien.hash);
       ouvrir(sheet);
     }),

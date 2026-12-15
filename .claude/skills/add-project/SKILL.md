@@ -23,7 +23,6 @@ Réponds à l'utilisateur en français.
   jamais, même si un dossier a été supprimé : c'est ce qui empêche de deviner un projet non publié.
 - **Cadres possibles** : les `id` et noms de `src/data/experiences.json` (entreprises) et
   `src/data/formations.json` (diplômes), pour proposer les bons choix.
-- **Ordre actuel** : les champs `ordre` des `fr.md` existants (voir l'étape 4).
 - Un exemple complet à imiter pour le ton et la forme : un `fr.md` / `en.md` existant récent.
 
 ## 2. Rassembler les informations
@@ -37,20 +36,19 @@ Ce qu'il faut au final (en-tête de `fr.md`) :
 
 | Champ | Obligatoire | Contenu |
 |---|---|---|
-| `tuile.titre` | oui | Nom court du projet, pour la tuile (souvent le nom seul). |
+| `tuile.titre` | oui | Titre court pour la tuile, sur un ton professionnel : le nom du produit s’il en a un (« Pottoka »), sinon l’essentiel du projet en quelques mots (« Reporting KPI automatisé », « Démocratisation de la BI »). Pas de jeu de mots ni de formule familière. |
 | `tuile.resume` | oui | Une phrase, ~100 caractères : ce que c'est. |
-| `fiche.titre` | oui | Titre plus long pour la fiche (« Nom, accroche »). |
+| `fiche.titre` | oui | Titre plus long pour la fiche, factuel et professionnel : « Nom, ce que fait le projet » (« Bluebird, prévisions d’enneigement dans les Pyrénées »). |
 | `fiche.resume` | oui | Deux ou trois phrases : quoi, pour qui, ce qui le distingue. |
-| `debut` | oui | `AAAA-MM` (ou `AAAA`). |
-| `fin` | non | `AAAA-MM`, ≥ `debut`. Absente : la période se lit « – aujourd'hui ». |
+| `debut` | oui | `AAAA-MM-JJ` ; le 1er du mois (`AAAA-MM-01`) si le jour est inconnu. Le jour sert au tri, la fiche n'affiche que le mois. |
+| `fin` | non | `AAAA-MM-JJ` (même règle), ≥ `debut`. Absente : la période se lit « – aujourd'hui ». |
 | `statut` | oui | `en-ligne`, `en-cours` ou `termine`. |
 | `lien` | non | URL du projet en ligne (bouton « Voir le projet »). |
 | `depot` | non | URL du code source ; à omettre pour un dépôt privé. |
 | `stack` | non | Liste de technologies, ex. `[React, Vite, CSS]`. |
-| `ordre` | non | Entier, le plus petit en tête (étape 4). |
 | `logo` | oui si publié | `logos/projets/projet-<n>.svg` (ou `.png`), carré. |
 | `couleur` | non | `"#RRGGBB"`, pastille affichée tant qu'il n'y a pas de logo. |
-| `experience` / `formation` | non, un seul | Cadre : `experience: experience-<k>` (pro), `formation: formation-<k>` (études), aucun des deux (perso). |
+| `experience` / `formation` / `associatif` | non, un seul | Cadre : `experience: experience-<k>` (pro), `formation: formation-<k>` (études), `associatif: true` (projet mené pour une association : type « Associatif », sans lien avec `benevolat.json`), aucun des trois (perso). |
 
 Le schéma est strict : un champ inconnu fait échouer le build. N'en ajoute pas.
 
@@ -63,15 +61,15 @@ Utilise `AskUserQuestion` pour ce que la demande et le dépôt ne disent pas, re
 appels (4 questions max par appel), en proposant des options concrètes déduites de ce que tu sais.
 Les priorités :
 
-1. **Cadre** : options « Perso », puis les entreprises / diplômes plausibles (d'après les dates ou le
-   contexte), avec leur id en description.
+1. **Cadre** : options « Perso », « Associatif », puis les entreprises / diplômes plausibles (d'après
+   les dates ou le contexte), avec leur id en description.
 2. **Statut** : en ligne / en cours / terminé.
-3. **Période** : si début ou fin manquent (propose ce que les commits du dépôt suggèrent).
+3. **Période** : si début ou fin manquent, ou si le jour manque (propose les dates du premier et du
+   dernier commit du dépôt).
 4. **Logo** : « J'ai un fichier (donne son chemin) » / « Reprendre le favicon du dépôt » / « Pastille
    couleur provisoire » / « Je te laisse proposer un SVG ». Un logo repris d'ailleurs doit être lu
    avant d'être copié (pas de `<script>`, pas de ressource externe dans un SVG).
 5. **Visibilité** : voir l'étape 4.
-6. **Position** dans la liste, si l'utilisateur a une préférence.
 
 Ne pose pas de question dont la réponse est évidente ou sans conséquence (la couleur, par exemple :
 choisis-en une qui va avec le logo). Ne demande pas les textes anglais : traduis-les toi-même.
@@ -94,13 +92,12 @@ tuile:
 fiche:
   titre: "Nom, accroche plus longue"
   resume: "Deux ou trois phrases."
-debut: 2026-09
-fin: 2026-11
+debut: 2026-09-27
+fin: 2026-11-30
 statut: en-ligne
 lien: https://…
 depot: https://github.com/…
 stack: [HTML, CSS]
-ordre: 1
 couleur: "#E8962E"
 logo: logos/projets/projet-<n>.svg
 experience: experience-4
@@ -125,6 +122,9 @@ questions.
 
 Style : première personne, phrases courtes, **gras** sur les mots clés, listes à puces pour les
 décisions. Pas de titre `#` ni de répétition du résumé en tête du corps : la fiche les affiche déjà.
+Pour un projet pro, ne précise pas que le client était celui de l'entreprise (« client de Thélio ») :
+la fiche affiche déjà l'entreprise dans le type, et le client se décrit sans son nom (« un groupe
+international de santé animale »).
 
 ### `src/content/projets/projet-<n>/en.md`
 
@@ -161,10 +161,11 @@ référencé sans `public/` dans `logo`. Un fichier référencé mais absent fai
 - Par défaut : `"local": true, "deploye": false` (visible avec `npm run dev`, pas en ligne). Mets
   `deploye: true` seulement si l'utilisateur le demande ; il faut alors un logo, sinon le build
   échoue (`verifierProjets`).
-- **Ordre** : les projets avec `ordre` passent avant ceux qui n'en ont pas, puis du plus récent au
-  plus ancien. Si les projets existants ont tous un `ordre`, un nouveau sans `ordre` arrive en
-  dernier : demande où le placer, puis donne-lui le numéro voulu et décale de 1 les `ordre` des
-  projets qui suivent (dis-le dans le compte rendu).
+- **Ordre** : il n'y a rien à régler. Les projets sont triés par date de début, du plus récent au
+  plus ancien ; il n'existe pas de champ pour forcer une position.
+- **À la une** : `param.json → projetALaUne` met un seul projet en avant, dans sa propre section, avec
+  son titre et son résumé longs (`fiche`). Ne le change que si l'utilisateur demande de mettre le
+  nouveau projet à la une ; il remplace alors le précédent.
 
 ## 5. Vérifier
 

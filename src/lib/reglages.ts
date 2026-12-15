@@ -15,11 +15,15 @@ const texte = z.string().min(1);
 
 export const SECTIONS = ['experience', 'projets', 'formation', 'certifications', 'benevolat'] as const;
 export type Section = (typeof SECTIONS)[number];
+// Les sections de la page : celles du profil, plus « Projet à la une » (param.json → projetALaUne),
+// qui met en avant un des projets de la section Projets.
+export const SECTIONS_PAGE = [...SECTIONS, 'a-la-une'] as const;
+export type SectionPage = (typeof SECTIONS_PAGE)[number];
 
 const siteSchema = z.object({
   meta: z.object({ titre: texte, description: texte }),
   logo: z.object({ avant: texte, separateur: texte, apres: texte }), // ore_link : le séparateur est en couleur d'accent
-  sections: z.array(z.object({ id: z.enum(SECTIONS), titre: texte })), // dans l'ordre d'affichage
+  sections: z.array(z.object({ id: z.enum(SECTIONS_PAGE), titre: texte })), // dans l'ordre d'affichage
   textes: z.object({
     meContacter: texte,
     aPropos: texte,
@@ -37,12 +41,12 @@ const siteSchema = z.object({
     projetNonTraduit: texte, // bandeau de la fiche d'un projet sans en.md, sur la page anglaise
     filtrerProjets: texte, // nom de la barre de filtres de la section Projets
     retirerFiltre: texte, // « Retirer le filtre : Professionnel » (pastille choisie, avec ×)
-    cadres: z.object({ experience: texte, formation: texte, perso: texte }), // filtres de niveau 1
+    cadres: z.object({ experience: texte, formation: texte, associatif: texte, perso: texte }), // filtres de niveau 1
     voirLeProjet: texte,
     codeSource: texte,
     statut: texte,
     periode: texte, // fiche projet : « févr. 2018 – aujourd'hui »
-    typeProjet: texte, // fiche projet : Professionnel, Académique ou Personnel (t.cadres)
+    typeProjet: texte, // fiche projet : Professionnel, Académique, Associatif ou Personnel (t.cadres)
     technologies: texte,
     statuts: z.object({ 'en-ligne': texte, 'en-cours': texte, termine: texte }),
     themeClair: texte,
@@ -156,6 +160,9 @@ const paramSchema = z.object({
   // Mesure d'audience GoatCounter (l'adresse /count de son tableau de bord), chargée seulement si le
   // visiteur l'accepte dans le bandeau ; vide ou non montrée : ni bandeau, ni mesure.
   mesureAudience: z.object({ goatcounter: z.string().url().regex(/\/count$/, 'Adresse attendue : https://<code>.goatcounter.com/count').or(z.literal('')), ...montre }).strict(),
+  // Le projet mis en avant dans la section « Projet à la une » : un seul, par son id ; vide = pas de
+  // section. Elle ne s'affiche que là où le projet lui-même est montré (sections.projets.elements).
+  projetALaUne: z.string().refine((id) => id === '' || idValide('projets', id), 'id attendu : projet-<numéro> (ex. projet-3), ou "" pour ne rien mettre à la une'),
   sections: z.object({
     experience: sectionSchema('experience'),
     projets: sectionSchema('projets'),
@@ -186,20 +193,21 @@ export const themes = parametres.themes;
 /** Montré en ce moment ? `local` avec `npm run dev`, `deploye` sinon. */
 const estMontre = (r: { local: boolean; deploye: boolean }) => (import.meta.env.DEV ? r.local : r.deploye);
 
-/** Ce qui s'affiche en ce moment : chaque section du profil et la page Made by. */
-export const affichage = {
-  ...(Object.fromEntries(SECTIONS.map((s) => [s, estMontre(parametres.sections[s])])) as Record<Section, boolean>),
-  madeBy: estMontre(parametres.madeBy),
-};
-
-/** L'adresse de comptage GoatCounter si la mesure d'audience est active en ce moment, sinon ''. */
-export const mesureAudience = estMontre(parametres.mesureAudience) ? parametres.mesureAudience.goatcounter : '';
-
 /** L'élément `id` de la section est-il montré en ce moment ? */
 export const elementAffiche = (section: Section, id: string) => {
   const r = parametres.sections[section].elements.find((e) => e.id === id);
   return r !== undefined && estMontre(r);
 };
+
+/** Ce qui s'affiche en ce moment : chaque section de la page et la page Made by. */
+export const affichage = {
+  ...(Object.fromEntries(SECTIONS.map((s) => [s, estMontre(parametres.sections[s])])) as Record<Section, boolean>),
+  'a-la-une': parametres.projetALaUne !== '' && elementAffiche('projets', parametres.projetALaUne),
+  madeBy: estMontre(parametres.madeBy),
+};
+
+/** L'adresse de comptage GoatCounter si la mesure d'audience est active en ce moment, sinon ''. */
+export const mesureAudience = estMontre(parametres.mesureAudience) ? parametres.mesureAudience.goatcounter : '';
 
 function charger(langue: Langue) {
   const ou = (fichier: string) => (langue === 'fr' ? `src/data/${fichier}.json` : `src/data/${fichier}.json + src/data/${langue}/${fichier}.json`);

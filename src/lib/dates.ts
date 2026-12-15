@@ -1,4 +1,5 @@
-// Dates au format « AAAA-MM » ou « AAAA » ; null = « aujourd'hui » (poste ou mission en cours).
+// Dates au format « AAAA-MM » ou « AAAA » (« AAAA-MM-JJ » pour les projets, dont le jour n'est pas
+// affiché) ; null = « aujourd'hui » (poste ou mission en cours).
 // Affichage à la LinkedIn : « mars 2024 – aujourd'hui · 2 ans 8 mois » ; en anglais
 // « Mar 2024 – Present · 2 yrs 8 mos ».
 import type { Langue } from './i18n';
@@ -31,11 +32,11 @@ export function dateLisible(d: string | null | undefined, langue: Langue = 'fr')
   return mois ? `${f.nomsMois[mois - 1]} ${annee}` : String(annee);
 }
 
-/** "mars 2024 – aujourd'hui". Une seule date si début et fin sont identiques. */
+/** "mars 2024 – aujourd'hui". Une seule date si début et fin tombent le même mois. */
 export function periode(debut: string | undefined, fin: string | null | undefined, langue: Langue = 'fr'): string {
   if (!debut) return fin ? dateLisible(fin, langue) : '';
-  if (fin === debut) return dateLisible(debut, langue);
-  return `${dateLisible(debut, langue)} – ${dateLisible(fin, langue)}`;
+  const [de, a] = [dateLisible(debut, langue), dateLisible(fin, langue)];
+  return de === a ? de : `${de} – ${a}`;
 }
 
 /** Nombre de mois, bornes comprises (comme LinkedIn : de mars à mars = 1 mois). */

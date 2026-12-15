@@ -1,6 +1,6 @@
 ---
 tuile:
-  titre: "Light-up pixel art"
+  titre: "Interactive pixel wall"
   resume: "An interactive wall of light-up pixels, exhibited with SNCF at Bordeaux Saint-Jean station."
 fiche:
   titre: "Interactive light-up pixel art installation"

@@ -508,6 +508,44 @@ html:not(.js) .filters { display: none; }
   -webkit-mask: var(--coche) center / contain no-repeat; mask: var(--coche) center / contain no-repeat;
 }
 
+/* ---------- Projet à la une ---------- */
+
+/* Une tuile projet en pleine largeur, teintée de l'accent, avec une aurore derrière le verre : trois
+   nappes floues (l'accent et les deux couleurs --une-2, --une-3 de l'habillage) qui glissent
+   lentement. Les couleurs passent en pastel en clair et en profondeur en sombre (--aurore-force,
+   --aurore-fond), pour que le texte garde son contraste. Sans mouvement, elles restent en place. */
+.featured {
+  gap: 1rem; isolation: isolate;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--glass-glint) 25%, transparent), transparent 30%), var(--glass);
+}
+.featured-fx { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.featured-fx i { --c: var(--accent); position: absolute; width: 60%; height: 130%; border-radius: 50%; filter: blur(42px); opacity: var(--aurore); background: color-mix(in srgb, var(--c) var(--aurore-force), var(--aurore-fond)); }
+.featured-fx i:nth-child(1) { left: -12%; top: -45%; }
+.featured-fx i:nth-child(2) { --c: var(--une-2); right: -18%; top: -15%; }
+.featured-fx i:nth-child(3) { --c: var(--une-3); left: 22%; bottom: -80%; }
+@media (prefers-reduced-motion: no-preference) {
+  .featured-fx i:nth-child(1) { animation: aurore-1 14s ease-in-out infinite alternate; }
+  .featured-fx i:nth-child(2) { animation: aurore-2 17s ease-in-out infinite alternate; }
+  .featured-fx i:nth-child(3) { animation: aurore-3 19s ease-in-out infinite alternate; }
+}
+@keyframes aurore-1 { to { transform: translate(45%, 25%) scale(1.2); } }
+@keyframes aurore-2 { to { transform: translate(-40%, 30%) scale(0.9); } }
+@keyframes aurore-3 { to { transform: translate(18%, -35%) scale(1.15); } }
+
+.featured-main { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem clamp(1rem, 3vw, 1.5rem); align-items: start; }
+.featured-body { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.featured-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.375rem 1rem; }
+.featured .project-title { font-size: clamp(1.1875rem, 3vw, 1.375rem); text-wrap: balance; }
+.featured .badge { margin-left: 0; color: var(--ink); background: color-mix(in srgb, var(--glass-strong) 75%, transparent); }
+.featured .badge::before { color: var(--tone); }
+.featured .project-text { font-size: 1rem; line-height: 1.6; color: color-mix(in srgb, var(--muted) 65%, var(--ink)); }
+.featured .project-link { color: color-mix(in srgb, var(--accent) 72%, var(--ink)); } /* plus franc sur l'aurore */
+@media (max-width: 30rem) {
+  .featured-main { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---------- En-tête de page (Made by) ---------- */
 
 .page-head { display: flex; flex-direction: column; gap: 0.75rem; padding-top: clamp(1.5rem, 6vw, 3rem); }

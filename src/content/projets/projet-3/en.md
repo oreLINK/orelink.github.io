@@ -3,7 +3,7 @@ tuile:
   titre: "Morseau"
   resume: "Learn Morse code one flash at a time, by the light of a signal lamp."
 fiche:
-  titre: "Morseau, Morse code by a helmsman's light"
+  titre: "Morseau, learning Morse code through light"
   resume: "A Duolingo-inspired site to learn Morse code one flash at a time: each character is read in the light of a helmsman sending it with a signal lamp. The Morse engine is kept apart from its display, so every section can use it."
 ---
 

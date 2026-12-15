@@ -113,6 +113,9 @@ generated pages entirely, in both languages, e.g. to preview a project locally b
   `benevolat`): the section itself, then each of its entries by `id`. Every entry of the content
   must be listed, once; an entry missing from the file, or an `id` with no entry, fails the build,
   even while its section is off.
+- `projetALaUne`: the `id` of one project to feature (`"projet-8"`), shown in full width in the
+  "Projet à la une" section, before the other projects; `""` = no such section. It appears only
+  where the project itself is shown (`sections.projets.elements`); an unknown `id` fails the build.
 - `madeBy`: the unlisted `/madeby/` page (see below).
 - `mesureAudience`: visitor counting with GoatCounter. `goatcounter` is the `/count` address of
   your GoatCounter site; while it is shown, a banner asks each visitor first, and the GoatCounter
@@ -169,7 +172,7 @@ Projects section (two per row, one on phones, collapsed behind "Show all" like t
 clicked (address `/#projet-<n>`). Each has its own title and summary: short ones in `tuile`, longer
 ones in `fiche`. The tile shows the logo, short title and summary; the overview shows the long title
 and summary, then the status, the period (`debut` – `fin`, or "Present" without `fin`), the type
-(*Professionnel*, *Académique* or *Personnel*, with the company or degree) and the technologies.
+(*Professionnel*, *Académique*, *Associatif* or *Personnel*, with the company or degree) and the technologies.
 The "View project" and "Source code" buttons appear only when `lien` and `depot` are set:
 leave `depot` out for a private repository.
 
@@ -178,8 +181,17 @@ leave `depot` out for a private repository.
 `param.json`) must have one, or the build fails; until then, a badge with its color and initial
 stands in.
 
+Projects are listed from the most recent to the oldest, by start date (`debut`): the day only sorts
+projects that started the same month, the overview shows the month.
+
 Which projects are shown is set in `param.json` → `sections.projets.elements` (see above): a
 hidden project has no tile, no overview and no filter.
+
+**Featured project**: `param.json` → `projetALaUne` puts one project in its own section, "Projet à
+la une" (placed by `site.json` → `sections`): a full-width tile with the long title and summary of
+its overview and its status, with a slow aurora behind the glass in the skin's colors (the accent plus
+`--une-2` and `--une-3`, set by each skin; still when the device asks for less motion). It opens the
+same overview as its regular tile, which stays in the Projects section.
 
 **Adding a project with Claude Code**: type `/add-project` followed by what you know about it
 (name, repository, dates, what it does…). The skill (`.claude/skills/add-project/SKILL.md`) picks the
@@ -187,10 +199,11 @@ next id, asks for what is missing, writes `fr.md` and `en.md`, adds the logo and
 line (visible locally, not yet published), then runs the build.
 
 **Project filters**: two levels above the tiles. Level 1 is the setting of the project:
-*Professionnel*, *Académique* or *Personnel*. Level 2 is the company or the degree, taken from
+*Professionnel*, *Académique*, *Associatif* or *Personnel*. Level 2 is the company or the degree, taken from
 `experiences.json` and `formations.json` (same names, logos, translations and order as the CV).
 A project gets its setting from one header field: `experience: experience-4` (an `id` of
-`experiences.json`), `formation: formation-5` (an `id` of `formations.json`), or neither for a
+`experiences.json`), `formation: formation-5` (an `id` of `formations.json`), `associatif: true` for a project
+done for an association (no level 2, and not linked to `benevolat.json`), or none of them for a
 personal project. An unknown `id` fails the build. Only choices that have projects are offered, a
 level appears only with at least two choices, and the whole bar stays hidden while every project
 has the same setting. Long names get a short version for the chips with an optional `nomCourt`
@@ -202,18 +215,17 @@ tuile:                        # the project tile: short
   titre: Terminus
   resume: One sentence.
 fiche:                        # the project overview: longer
-  titre: Terminus, le dernier tram pour rentrer
+  titre: Terminus, planifier son retour avec le dernier tram
   resume: Two or three sentences.
-debut: 2026-09
-fin: 2026-11                  # optional: without it, the period reads "– Present"
+debut: 2026-09-27            # YYYY-MM-DD (the 1st if the day is unknown); only the month is shown
+fin: 2026-11-30               # optional: without it, the period reads "– Present"
 statut: en-ligne              # en-ligne | en-cours | termine
 lien: https://…               # live project (optional)
 depot: https://github.com/…   # source code (optional)
 stack: [HTML, CSS]
-ordre: 1                      # optional: forces the order (lowest first)
 logo: logos/projets/projet-5.svg  # required once published
 couleur: "#E8962E"            # optional: badge color while there is no logo
-experience: experience-4      # optional: professional project (or formation: formation-5)
+experience: experience-4      # optional: professional project (or formation: formation-5, or associatif: true)
 ---
 
 ## Quelle était la situation au départ ?

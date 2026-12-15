@@ -1,6 +1,7 @@
 /* Habillage Hiver (voir THEMES.md) : neige et congères le jour ; la nuit, aurore boréale,
    étoiles et neige. */
 
+:root[data-habillage="hiver"] { --une-2: #A5B4FC; --une-3: #BAE6FD; } /* aurore du projet à la une */
 :root[data-habillage="hiver"] {
   --light: #FFFFFF; --shade-1: #C9DCF1; --shade-2: #D7E2F2;
   --flake: rgb(96 128 170 / 0.5); --drift-1: #FFFFFF; --drift-2: #E8F0FA;

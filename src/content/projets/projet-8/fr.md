@@ -1,15 +1,14 @@
 ---
 tuile:
-  titre: "KPI BI automatisés"
+  titre: "Reporting KPI automatisé"
   resume: "Des pipelines Databricks qui automatisent les KPI d'un groupe mondial de santé animale."
 fiche:
   titre: "Standardisation et automatisation des indicateurs BI"
   resume: "Mise en place d'un reporting automatisé et standardisé pour un groupe international de santé animale, aligné sur ses objectifs stratégiques. Des pipelines Databricks en architecture médaillon alimentent Power BI depuis une source unique et font gagner plus de 50 heures par mois aux équipes métier."
-debut: 2025-09
-fin: 2025-09
+debut: 2025-09-01
+fin: 2025-09-01
 statut: termine
 stack: [Databricks, PL/SQL, Python, JD Edwards, Power BI]
-ordre: 7
 couleur: "#D4A63A"
 logo: logos/projets/projet-8.svg
 experience: experience-4
@@ -17,7 +16,7 @@ experience: experience-4
 
 ## Quelle était la situation au départ ?
 
-Pour un **groupe international de santé animale**, client de Thélio, les indicateurs de performance devaient être **alignés sur les objectifs stratégiques du groupe**.
+Pour un **groupe international de santé animale**, les indicateurs de performance devaient être **alignés sur les objectifs stratégiques du groupe**.
 
 Les données venaient de **JD Edwards (JDE)** et d'autres sources, et les équipes métier passaient du temps à les **extraire à la main**.
 

@@ -3,7 +3,7 @@ tuile:
   titre: "Terminus"
   resume: "The last tram home in Bordeaux Métropole, as a countdown."
 fiche:
-  titre: "Terminus, the last tram home"
+  titre: "Terminus, planning the trip home on the last tram"
   resume: "At night in Bordeaux Métropole, Terminus answers a single question: when do I have to leave to catch the last tram? It starts from the destination, works back in time and shows a countdown to the moment to leave, with the way to go."
 ---
 

@@ -5,11 +5,10 @@ tuile:
 fiche:
   titre: "Poudreuse, un jeu de gestion de station de ski"
   resume: "Construire sa station de ski (pistes, remontées, bâtiments) en 3D isométrique, sur un massif généré à partir d'une graine. Le domaine vit au rythme du jour et des saisons, de la météo, du manteau neigeux et des avalanches."
-debut: 2026-09
+debut: 2026-09-22
 statut: en-cours
 depot: https://github.com/oreLINK/poudreuse
 stack: [TypeScript, Three.js, Web Worker, Vite]
-ordre: 3
 couleur: "#4BA3C7"
 logo: logos/projets/projet-6.svg
 ---

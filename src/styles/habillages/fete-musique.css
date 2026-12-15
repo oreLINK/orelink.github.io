@@ -1,6 +1,7 @@
 /* Habillage Fête de la musique (voir THEMES.md) : notes qui s'envolent et égaliseur le jour ;
    la nuit, néons et projecteurs qui balaient la scène. */
 
+:root[data-habillage="fete-musique"] { --une-2: #EC4899; --une-3: #22D3EE; } /* aurore du projet à la une */
 :root[data-habillage="fete-musique"] { --light: #FFF6FF; --shade-1: #E2D3FA; --shade-2: #F8CFE6; --note: #7C3AED; --bar-1: #8B5CF6; --bar-2: #EC4899; }
 @media (prefers-color-scheme: dark) {
   :root[data-habillage="fete-musique"]:not([data-theme="light"]) { --light: #24173A; --shade-1: #22153D; --shade-2: #31122A; --note: #D8B4FE; --bar-1: #A78BFA; --bar-2: #F472B6; }

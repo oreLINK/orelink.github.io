@@ -3,7 +3,7 @@ tuile:
   titre: "Bluebird"
   resume: "The chances of snow, resort by resort, across the Pyrenees."
 fiche:
-  titre: "Bluebird, the chances of snow in the Pyrenees"
+  titre: "Bluebird, snowfall forecasts for the Pyrenees"
   resume: "For each resort in the Pyrenees, the chance of snow, time slot by time slot, and the chance of finding powder on or off the runs. Resorts are ranked like a sports betting page, and everything is updated every 6 hours."
 ---
 

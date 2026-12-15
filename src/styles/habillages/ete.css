@@ -1,6 +1,7 @@
 /* Habillage Été (voir THEMES.md) : halo de soleil et dunes le jour ; la nuit, Voie lactée,
    lueur chaude sur l'horizon et étoiles filantes. */
 
+:root[data-habillage="ete"] { --une-2: #F59E0B; --une-3: #FB7185; } /* aurore du projet à la une */
 :root[data-habillage="ete"] {
   --light: #FFF0C2; --shade-1: #BCE8E5; --shade-2: #F8D9A0;
   --sand-1: #F2D59B; --sand-2: #E8C07A;

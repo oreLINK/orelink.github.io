@@ -1,6 +1,6 @@
 ---
 tuile:
-  titre: "Actual expenses"
+  titre: "Actual expenses vs. flat rate"
   resume: "Find out whether deducting your actual expenses beats France's flat 10% deduction, without any data leaving the browser."
 fiche:
   titre: "Actual Expenses Simulator"
